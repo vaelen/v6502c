@@ -89,6 +89,29 @@ int load_binary_rom(const char *filename, byte *buffer, size_t max_size) {
   return (int)bytes_read;
 }
 
+/* Read one line, ending at \n, \r or \r\n (vasm writes .woz files with \r).
+ * Empty lines are skipped. Returns NULL at end of file. */
+static char *read_woz_line(char *buf, int size, FILE *f) {
+  int ch = EOF;
+  int n = 0;
+  while ((ch = getc(f)) != EOF) {
+    if (ch == '\r' || ch == '\n') {
+      if (n > 0) {
+        break;
+      }
+      continue;
+    }
+    if (n < size - 1) {
+      buf[n++] = (char)ch;
+    }
+  }
+  if (n == 0 && ch == EOF) {
+    return NULL;
+  }
+  buf[n] = '\0';
+  return buf;
+}
+
 int load_woz_rom(const char *filename, byte *buffer, size_t max_size, size_t offset) {
   /* Woz Format: */
   /* D000: F5 D6 FA D5 09 DC 8B D8 */
@@ -104,7 +127,7 @@ int load_woz_rom(const char *filename, byte *buffer, size_t max_size, size_t off
 
   {
     char line[256];
-    while (fgets(line, sizeof(line), f) != NULL) {
+    while (read_woz_line(line, (int)sizeof(line), f) != NULL) {
       char *p = line;
       unsigned int addr;
       size_t buf_offset;
@@ -286,6 +309,7 @@ int main(int argc, char** argv) {
 
   byte rom_data[VMACHINE_ROM_IMAGE_SIZE];
   size_t rom_size = 0;
+  int loaded = 0;
   char *rom_filename = argv[1];
 
 #if defined(__CREATE_PTYS__)
@@ -299,10 +323,11 @@ int main(int argc, char** argv) {
   }
 
   /* Load ROM */
-  rom_size = load_rom(rom_filename, rom_data, sizeof(rom_data), VMACHINE_ROM_START);
-  if (rom_size < 0) {
+  loaded = load_rom(rom_filename, rom_data, sizeof(rom_data), VMACHINE_ROM_START);
+  if (loaded < 0) {
     return 1;
   }
+  rom_size = (size_t)loaded;
   printf("Loaded ROM: %s, Size: %d bytes\n", rom_filename, (int)rom_size);
 
 #if defined(__CREATE_PTYS__)
