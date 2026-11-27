@@ -111,8 +111,6 @@ bool is_address_protected(address_range_list *list, address a) {
 
 /* Initialize the virtual machine instance. */
 void init_vmachine(vmachine_t *machine, vmachine_config_t *config) {
-  address_range ar;
-
   /* Initialize protected address ranges */
   init_address_range_list(&machine->protected_ranges);
 
@@ -133,11 +131,8 @@ void init_vmachine(vmachine_t *machine, vmachine_config_t *config) {
     config->rom_size = VMACHINE_ROM_SIZE;
   }
   memcpy(&machine->mem[VMACHINE_ROM_START], config->rom_data, config->rom_size);
-  
-  /* Protect ROM area from writes */
-  ar.start = VMACHINE_ROM_START;
-  ar.end = 0xFFFF;
-  add_protected_range(machine, ar);
+
+  /* ROM write protection is left to the monitor script (PROTECT commands). */
 }
 
 /* Clean up the virtual machine instance. */

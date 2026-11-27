@@ -19,7 +19,7 @@ II-inspired computer capable of running Microsoft BASIC.
 v6502c/
 ├── Makefile              # Build configuration (clang, ANSI mode)
 ├── README.md             # User documentation
-├── CLAUDE.md             # Guidance for Claude Code
+├── AGENTS.md             # Guidance for AI coding agents
 ├── LICENSE               # MIT License
 ├── bin/                  # Compiled binaries (v6502c, hello, bin2woz)
 ├── lib/                  # libv6502.a and libv6502.so
@@ -94,25 +94,55 @@ monitor along with the CPU.
 
 The vMachine memory map is Apple II-inspired:
 
-| Address Range | Description                                        |
-|---------------|----------------------------------------------------|
-| `$0000-$00FF` | Zero page                                          |
-| `$0100-$01FF` | Stack                                              |
-| `$0200-$03FF` | Free RAM / BASIC scratch                           |
-| `$0400-$BFFF` | RAM — BASIC program and variable space             |
-| `$C000-$C00F` | Unmapped (behaves as RAM)                          |
-| `$C010-$C013` | ACIA #1 (6551) — console                           |
-| `$C020-$C023` | ACIA #2 (6551) — present but disconnected          |
-| `$C030-$C03F` | VIA (6522) — ports, two timers, interrupts         |
-| `$C040-$C04F` | File I/O device — BASIC LOAD/SAVE                  |
-| `$C050-$CFFF` | Unmapped (behaves as RAM)                          |
-| `$D000-$F7FF` | BASIC ROM                                          |
-| `$F800-$FFF9` | Extension ROM — line editor, ACIA and file glue    |
-| `$FFFA-$FFFF` | NMI / RESET / IRQ vectors                          |
+| Address Range | Description                                     |
+|---------------|-------------------------------------------------|
+| `$0000-$00FF` | Zero page                                       |
+| `$0100-$01FF` | Stack                                           |
+| `$0200-$BFFF` | RAM (BASIC program space starts at `$0400`)     |
+| `$C000-$C0FF` | I/O page: one 16-byte register window per slot  |
+| `$C100-$CFFF` | Slot firmware: one 256-byte ROM page per slot   |
+| `$D000-$F7FF` | BASIC ROM                                       |
+| `$F800-$FFF9` | Extension ROM (line editor, ACIA and file glue) |
+| `$FFFA-$FFFF` | NMI / RESET / IRQ vectors                       |
 
 ROM is enforced by the write-protection list rather than by address decoding, so
 a machine that skips the `PROTECT` commands in `config/*` has 64K of writable
 RAM with devices layered on top.
+
+### Expansion Slots
+
+`$C000-$CFFF` is divided into sixteen expansion slots, modeled on the Apple II
+slot design:
+
+| Slot  | Registers     | Firmware      | Device                    |
+|-------|---------------|---------------|---------------------------|
+| 0     | `$C000-$C00F` | (none)        | Reserved for the system   |
+| 1     | `$C010-$C01F` | `$C100-$C1FF` | 6551 ACIA, console        |
+| 2     | `$C020-$C02F` | `$C200-$C2FF` | 6551 ACIA, not connected  |
+| 3     | `$C030-$C03F` | `$C300-$C3FF` | 6522 VIA                  |
+| 4     | `$C040-$C04F` | `$C400-$C4FF` | File I/O device           |
+| 5-F   | `$C050-$C0FF` | `$C500-$CFFF` | Empty                     |
+
+A device in slot *n* owns the register window `$C0n0-$C0nF` and may optionally
+supply firmware in `$Cn00-$CnFF`. Slot 0 has no firmware page, because its page
+would be the I/O page itself.
+
+Slot assignments are fixed: vmachine places its built-in devices in slots 1-4
+and does not probe for devices. Any empty slot is available for a custom device.
+
+Slot space that no device decodes is reserved. That includes the unused bytes of
+a register window (the ACIA decodes only 4 of its 16) and every firmware page,
+since none of the built-in devices supply firmware. The current implementation
+happens to back reserved slot space with ordinary RAM; programs should not rely
+on that, and BASIC does not use it.
+
+### Adding a Device
+
+Pick an empty slot and add a decode check for its register window — and its
+firmware page, if the device has one — to `vmachine_read` and `vmachine_write`
+in `src/vmachine.c`, following the existing devices. Device `read`/`write`
+functions take a register offset, not an absolute address, so the device code
+does not need to know which slot it occupies.
 
 ### Devices
 

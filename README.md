@@ -158,14 +158,9 @@ The default machine uses an Apple II-inspired memory layout:
 |---------------|-------------------------------------------------|
 | `$0000-$00FF` | Zero page                                       |
 | `$0100-$01FF` | Stack                                           |
-| `$0200-$03FF` | Free RAM                                        |
-| `$0400-$BFFF` | RAM — BASIC program and variable space          |
-| `$C000-$C00F` | Unmapped                                        |
-| `$C010-$C013` | Primary ACIA (6551)                             |
-| `$C020-$C023` | Secondary ACIA (6551) — no backing stream       |
-| `$C030-$C03F` | VIA (6522) — ports and timers                   |
-| `$C040-$C04F` | File I/O device                                 |
-| `$C050-$CFFF` | Unmapped, reserved for future I/O               |
+| `$0200-$BFFF` | RAM (BASIC program space starts at `$0400`)     |
+| `$C000-$C0FF` | I/O page: one 16-byte register window per slot  |
+| `$C100-$CFFF` | Slot firmware: one 256-byte ROM page per slot   |
 | `$D000-$F7FF` | BASIC ROM                                       |
 | `$F800-$FFF9` | Extension ROM — line editor and I/O routines    |
 | `$FFFA-$FFFB` | NMI vector                                      |
@@ -174,8 +169,26 @@ The default machine uses an Apple II-inspired memory layout:
 
 ROM is read-only because `config/*` issues `PROTECT` commands, not because of
 address decoding — the machine's memory is a flat 64K array with the device
-windows layered on top. Unmapped addresses in the `$C000` page behave as
-ordinary RAM.
+windows layered on top.
+
+### Expansion Slots
+
+`$C000-$CFFF` is divided into sixteen expansion slots, modeled on the Apple II
+slot design. A device in slot *n* owns the register window `$C0n0-$C0nF` and may
+optionally supply firmware in `$Cn00-$CnFF`:
+
+| Slot  | Registers     | Firmware      | Device                    |
+|-------|---------------|---------------|---------------------------|
+| 0     | `$C000-$C00F` | (none)        | Reserved for the system   |
+| 1     | `$C010-$C01F` | `$C100-$C1FF` | 6551 ACIA, console        |
+| 2     | `$C020-$C02F` | `$C200-$C2FF` | 6551 ACIA, not connected  |
+| 3     | `$C030-$C03F` | `$C300-$C3FF` | 6522 VIA                  |
+| 4     | `$C040-$C04F` | `$C400-$C4FF` | File I/O device           |
+| 5-F   | `$C050-$C0FF` | `$C500-$CFFF` | Empty                     |
+
+Slot assignments are fixed; any empty slot is available for a custom device.
+Slot space that no device decodes is reserved. It currently behaves as ordinary
+RAM, but programs should not rely on that.
 
 ## Emulated Devices
 

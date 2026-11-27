@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to AI coding agents when working with code in this repository.
 
 ## Build Commands
 
@@ -81,13 +81,25 @@ switches between `CPU_6502` and `CPU_65C02` BCD flag behavior (65C02 default).
 | Range         | Contents                                                     |
 |---------------|--------------------------------------------------------------|
 | `$0000-$BFFF` | RAM (BASIC program space starts at `$0400`)                  |
-| `$C010-$C013` | ACIA #1 — console                                            |
-| `$C020-$C023` | ACIA #2 — present but disconnected                           |
-| `$C030-$C03F` | VIA (ports, two timers, IRQ)                                 |
-| `$C040-$C04F` | File I/O device (BASIC `LOAD`/`SAVE`)                        |
+| `$C000-$C0FF` | I/O page: 16-byte register window per slot (`$C0n0-$C0nF`)   |
+| `$C100-$CFFF` | Slot firmware: 256-byte ROM page per slot (`$Cn00-$CnFF`)    |
 | `$D000-$F7FF` | BASIC ROM                                                    |
 | `$F800-$FFF9` | Extension ROM (line editor, ACIA/file glue)                  |
 | `$FFFA-$FFFF` | NMI / RESET / IRQ vectors                                    |
+
+Slots (Apple II-style; slot *n* = registers `$C0n0` + firmware `$Cn00`):
+
+| Slot | Device                                                  |
+|------|---------------------------------------------------------|
+| 0    | Reserved for the system (no firmware page)              |
+| 1    | ACIA #1 — console (decodes `$C010-$C013`)               |
+| 2    | ACIA #2 — present but disconnected (`$C020-$C023`)      |
+| 3    | VIA — ports, two timers, IRQ (`$C030-$C03F`)            |
+| 4    | File I/O device — BASIC `LOAD`/`SAVE` (`$C040-$C04F`)   |
+| 5-F  | Empty; available for custom devices                     |
+
+Slot assignments are hardcoded in `vmachine_read`/`vmachine_write`; there is no
+probing. No built-in device supplies firmware.
 
 ## Gotchas
 
@@ -95,7 +107,9 @@ switches between `CPU_6502` and `CPU_65C02` BCD flag behavior (65C02 default).
   `$D000-$FFFF` is read-only only because `config/*` issues `PROTECT` commands.
   Device windows are decoded *before* the protection check, so `$C010-$C04F`
   always reach hardware.
-- **Unmapped addresses inside `$C000-$CFFF` behave as ordinary RAM.**
+- **Reserved slot space inside `$C000-$CFFF` behaves as ordinary RAM.** This is
+  an implementation accident, not part of the design — don't write code or docs
+  that rely on it.
 - **`tick` fires once per instruction, not once per cycle**, despite the comment
   in `v6502.h`. VIA timers therefore count instructions. The emulator is not
   cycle-accurate by design.
