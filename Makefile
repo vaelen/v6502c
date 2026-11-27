@@ -20,10 +20,13 @@ devtest: bin/devtest
 
 addrtest: bin/addrtest
 
-test: bin/cputest bin/devtest bin/addrtest
+vmtest: bin/vmtest
+
+test: bin/cputest bin/devtest bin/addrtest bin/vmtest
 	./bin/cputest
 	./bin/devtest
 	./bin/addrtest
+	./bin/vmtest
 
 obj/vmachine.o: obj src/vmachine.h src/vmachine.c src/v6502.h src/vtypes.h src/devices.h src/addrlist.h
 	${CC} ${CCOPTS} -c src/vmachine.c -o obj/vmachine.o
@@ -75,6 +78,9 @@ bin/devtest: bin lib/libv6502.a tests/devtest.c src/devices.h
 
 bin/addrtest: bin lib/libv6502.a tests/addrtest.c src/addrlist.h
 	${CC} ${CCOPTS} tests/addrtest.c lib/libv6502.a -o bin/addrtest
+
+bin/vmtest: bin lib/libv6502.a tests/vmtest.c src/vmachine.h
+	${CC} ${CCOPTS} tests/vmtest.c lib/libv6502.a -o bin/vmtest
 
 bin/v6502c: bin lib/libv6502.a utils/cli.c utils/cli.h
 	${CC} ${CCOPTS} utils/cli.c lib/libv6502.a -o bin/v6502c

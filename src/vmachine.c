@@ -28,6 +28,8 @@
  *
  */
 
+#include <stdlib.h>
+
 #include "vmachine.h"
 
 void machine_tick(vmachine_t *machine) {
@@ -43,45 +45,85 @@ void machine_tick(vmachine_t *machine) {
   }
 }
 
+/* Rebuild the CPU-region map from the window registers. */
+static void vmachine_remap(vmachine_t *machine) {
+  int i;
+  byte reg;
+  unsigned long offset;
+
+  /* Fixed RAM lives in the top two physical blocks */
+  machine->map[0] = machine->ram + 6 * VMACHINE_BANK_SIZE;
+  machine->map[1] = machine->ram + 7 * VMACHINE_BANK_SIZE;
+  machine->map_rom[0] = FALSE;
+  machine->map_rom[1] = FALSE;
+
+  for (i = 0; i < 2; i++) {
+    reg = machine->bank[i];
+    offset = (unsigned long)(reg & VMACHINE_BANK_NUM) * VMACHINE_BANK_SIZE;
+    if (reg & VMACHINE_BANK_ROM) {
+      machine->map[2 + i] = machine->rom + offset;
+      machine->map_rom[2 + i] = TRUE;
+    } else {
+      machine->map[2 + i] = machine->ram + offset;
+      machine->map_rom[2 + i] = FALSE;
+    }
+  }
+}
+
+/* True for the slot space at $C000-$CFFF. */
+static bool is_slot_space(address a) {
+  return a >= 0xC000 && a <= 0xCFFF;
+}
+
 byte machine_read(vmachine_t *machine, address a) {
-  /* ACIA #1: $C010-$C013 */
-  if (a >= 0xC010 && a <= 0xC013) {
-    return acia_read(machine->acia1, (byte)(a & 0x03));
+  if (is_slot_space(a)) {
+    /* ACIA #1: $C010-$C013 */
+    if (a >= 0xC010 && a <= 0xC013) {
+      return acia_read(machine->acia1, (byte)(a & 0x03));
+    }
+    /* ACIA #2: $C020-$C023 */
+    if (a >= 0xC020 && a <= 0xC023) {
+      return acia_read(machine->acia2, (byte)(a & 0x03));
+    }
+    /* VIA: $C030-$C03F */
+    if (a >= 0xC030 && a <= 0xC03F) {
+      return via_read(machine->via, (byte)(a & 0x0F));
+    }
+    /* File I/O: $C040-$C04F */
+    if (a >= 0xC040 && a <= 0xC04F) {
+      return fileio_read(machine->fio, (byte)(a & 0x0F));
+    }
+    /* Nothing decodes this address */
+    return 0xFF;
   }
-  /* ACIA #2: $C020-$C023 */
-  if (a >= 0xC020 && a <= 0xC023) {
-    return acia_read(machine->acia2, (byte)(a & 0x03));
-  }
-  /* VIA: $C030-$C03F */
-  if (a >= 0xC030 && a <= 0xC03F) {
-    return via_read(machine->via, (byte)(a & 0x0F));
-  }
-  /* File I/O: $C040-$C04F */
-  if (a >= 0xC040 && a <= 0xC04F) {
-    return fileio_read(machine->fio, (byte)(a & 0x0F));
-  }
-  return machine->mem[a];
+  return machine->map[a >> 14][a & 0x3FFF];
 }
 
 void machine_write(vmachine_t *machine, address a, byte b) {
-  /* ACIA #1: $C010-$C013 */
-  if (a >= 0xC010 && a <= 0xC013) {
-    acia_write(machine->acia1, (byte)(a & 0x03), b);
+  if (is_slot_space(a)) {
+    /* ACIA #1: $C010-$C013 */
+    if (a >= 0xC010 && a <= 0xC013) {
+      acia_write(machine->acia1, (byte)(a & 0x03), b);
+    }
+    /* ACIA #2: $C020-$C023 */
+    else if (a >= 0xC020 && a <= 0xC023) {
+      acia_write(machine->acia2, (byte)(a & 0x03), b);
+    }
+    /* VIA: $C030-$C03F */
+    else if (a >= 0xC030 && a <= 0xC03F) {
+      via_write(machine->via, (byte)(a & 0x0F), b);
+    }
+    /* File I/O: $C040-$C04F */
+    else if (a >= 0xC040 && a <= 0xC04F) {
+      fileio_write(machine->fio, (byte)(a & 0x0F), b);
+    }
+    /* Writes nothing decodes are ignored */
     return;
   }
-  /* ACIA #2: $C020-$C023 */
-  if (a >= 0xC020 && a <= 0xC023) {
-    acia_write(machine->acia2, (byte)(a & 0x03), b);
-    return;
-  }
-  /* VIA: $C030-$C03F */
-  if (a >= 0xC030 && a <= 0xC03F) {
-    via_write(machine->via, (byte)(a & 0x0F), b);
-    return;
-  }
-  /* File I/O: $C040-$C04F */
-  if (a >= 0xC040 && a <= 0xC04F) {
-    fileio_write(machine->fio, (byte)(a & 0x0F), b);
+  if (machine->map_rom[a >> 14]) {
+    if (V6502C_VERBOSE) {
+      fprintf(stderr, "Write to ROM address %04X ignored\n", a);
+    }
     return;
   }
   if (is_address_protected(&machine->protected_ranges, a)) {
@@ -91,7 +133,7 @@ void machine_write(vmachine_t *machine, address a, byte b) {
     }
     return;
   }
-  machine->mem[a] = b;
+  machine->map[a >> 14][a & 0x3FFF] = b;
 }
 
 /* Add a protected memory range where writes are ignored. */
@@ -109,8 +151,22 @@ bool is_address_protected(address_range_list *list, address a) {
   return is_address_in_range_list(list, a);
 }
 
-/* Initialize the virtual machine instance. */
-void init_vmachine(vmachine_t *machine, vmachine_config_t *config) {
+/* Initialize the virtual machine instance. Returns 0, or -1 if memory
+ * could not be allocated. */
+int init_vmachine(vmachine_t *machine, vmachine_config_t *config) {
+  size_t image_size;
+
+  /* Allocate physical memory, zeroed */
+  machine->ram = (byte *)calloc((size_t)VMACHINE_RAM_SIZE, 1);
+  machine->rom = (byte *)calloc((size_t)VMACHINE_ROM_SIZE, 1);
+  if (machine->ram == NULL || machine->rom == NULL) {
+    free(machine->ram);
+    free(machine->rom);
+    machine->ram = NULL;
+    machine->rom = NULL;
+    return -1;
+  }
+
   /* Initialize protected address ranges */
   init_address_range_list(&machine->protected_ranges);
 
@@ -123,16 +179,21 @@ void init_vmachine(vmachine_t *machine, vmachine_config_t *config) {
 
   cpu_init(&machine->c);
 
-  /* Load ROM into memory (up to 16KB) */
-  memset(machine->mem, 0, sizeof(machine->mem));
-  if (config->rom_size < 0) {
-    config->rom_size = 0;
-  } else if (config->rom_size > VMACHINE_ROM_SIZE) {
-    config->rom_size = VMACHINE_ROM_SIZE;
+  /* Load the ROM image into ROM bank 0, where window 2 shows it at $D000 */
+  image_size = config->rom_size;
+  if (image_size > VMACHINE_ROM_IMAGE_SIZE) {
+    image_size = VMACHINE_ROM_IMAGE_SIZE;
   }
-  memcpy(&machine->mem[VMACHINE_ROM_START], config->rom_data, config->rom_size);
+  if (config->rom_data != NULL && image_size > 0) {
+    memcpy(machine->rom + VMACHINE_ROM_IMAGE_OFFSET, config->rom_data, image_size);
+  }
 
-  /* ROM write protection is left to the monitor script (PROTECT commands). */
+  /* Power-on bank configuration */
+  machine->bank[0] = VMACHINE_W1_DEFAULT;
+  machine->bank[1] = VMACHINE_W2_DEFAULT;
+  vmachine_remap(machine);
+
+  return 0;
 }
 
 /* Clean up the virtual machine instance. */
@@ -144,4 +205,9 @@ void cleanup_vmachine(vmachine_t *machine) {
   fileio_destroy(machine->fio);
 
   clear_address_range_list(&machine->protected_ranges);
+
+  free(machine->ram);
+  free(machine->rom);
+  machine->ram = NULL;
+  machine->rom = NULL;
 }

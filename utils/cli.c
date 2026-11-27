@@ -284,7 +284,7 @@ int main(int argc, char** argv) {
   vmachine_t machine;
   vmachine_config_t config;
 
-  byte rom_data[VMACHINE_ROM_SIZE];
+  byte rom_data[VMACHINE_ROM_IMAGE_SIZE];
   size_t rom_size = 0;
   char *rom_filename = argv[1];
 
@@ -339,7 +339,10 @@ int main(int argc, char** argv) {
   config.acia2_output = NULL;
 #endif
 
-  init_vmachine(&machine, &config);
+  if (init_vmachine(&machine, &config) != 0) {
+    fprintf(stderr, "Error: Unable to allocate machine memory\n");
+    return 1;
+  }
   g_machine = &machine;
   machine.c.read = _read;
   machine.c.write = _write;

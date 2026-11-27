@@ -38,16 +38,33 @@
 #include <addrlist.h>
 #include <devices.h>
 
-#define VMACHINE_RAM_START 0x0000
-#define VMACHINE_RAM_SIZE  0xC000
-#define VMACHINE_ROM_START 0xD000
-#define VMACHINE_ROM_SIZE  0x3000
+/* Physical memory: 128K RAM and 128K ROM, in 16K banks. See Hardware.md. */
+#define VMACHINE_BANK_SIZE        0x4000L
+#define VMACHINE_RAM_SIZE         0x20000L
+#define VMACHINE_ROM_SIZE         0x20000L
+#define VMACHINE_RAM_BANKS        6
+#define VMACHINE_ROM_BANKS        8
+
+/* Window register format ($C000 = window 1, $C001 = window 2) */
+#define VMACHINE_BANK_ROM         0x80   /* bit 7: 1 = ROM, 0 = RAM */
+#define VMACHINE_BANK_NUM         0x07   /* bits 2-0: bank number */
+#define VMACHINE_W1_DEFAULT       0x00   /* RAM bank 0 */
+#define VMACHINE_W2_DEFAULT       0x80   /* ROM bank 0 */
+
+/* The ROM image passed on the command line covers $D000-$FFFF of ROM bank 0 */
+#define VMACHINE_ROM_START        0xD000
+#define VMACHINE_ROM_IMAGE_SIZE   0x3000
+#define VMACHINE_ROM_IMAGE_OFFSET 0x1000L
 
 /* Forward declaration for trace callback */
 struct vmachine;
 
 typedef struct vmachine {
-  byte mem[0x10000];
+  byte *ram;        /* VMACHINE_RAM_SIZE bytes */
+  byte *rom;        /* VMACHINE_ROM_SIZE bytes */
+  byte bank[2];     /* window registers: [0] = $C000, [1] = $C001 */
+  byte *map[4];     /* base of the 16K block shown in each CPU region */
+  bool map_rom[4];  /* TRUE if that region shows a ROM bank */
   address_range_list protected_ranges;
   cpu c;
   cpu prevc;
@@ -72,7 +89,7 @@ typedef struct vmachine_config {
 } vmachine_config_t;
 
 /* Machine lifecycle functions */
-void init_vmachine(vmachine_t *machine, vmachine_config_t *config);
+int init_vmachine(vmachine_t *machine, vmachine_config_t *config);
 void cleanup_vmachine(vmachine_t *machine);
 
 /* Machine I/O functions (for CPU callbacks) */
