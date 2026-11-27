@@ -40,12 +40,28 @@ static void check(const char *test_name, int ok, const char *reason) {
     }
 }
 
+/* CPU callbacks route through the machine under test */
+static vmachine_t *g_m = NULL;
+
+static byte _read(address a) {
+    return machine_read(g_m, a);
+}
+
+static void _write(address a, byte b) {
+    machine_write(g_m, a, b);
+}
+
 static int setup(vmachine_t *m, byte *rom, size_t size) {
     vmachine_config_t config;
+    int result;
     memset(&config, 0, sizeof(config));
     config.rom_data = rom;
     config.rom_size = size;
-    return init_vmachine(m, &config);
+    result = init_vmachine(m, &config);
+    g_m = m;
+    m->c.read = _read;
+    m->c.write = _write;
+    return result;
 }
 
 static void test_rom_image_in_bank0(void) {
@@ -141,6 +157,126 @@ static void test_empty_rom_image(void) {
     cleanup_vmachine(&m);
 }
 
+static void test_bank_register_defaults(void) {
+    vmachine_t m;
+    setup(&m, image, sizeof(image));
+    check("bank register defaults",
+          machine_read(&m, 0xC000) == 0x00 &&
+          machine_read(&m, 0xC001) == 0x80 &&
+          machine_read(&m, 0xC002) == 0x86,
+          "expected $00 $80 $86");
+    cleanup_vmachine(&m);
+}
+
+static void test_window1_ram_bank(void) {
+    vmachine_t m;
+    setup(&m, image, sizeof(image));
+    machine_write(&m, 0xC000, 0x03);
+    machine_write(&m, 0x8000, 0x55);
+    check("window 1 ram bank",
+          m.ram[3 * 0x4000L] == 0x55 && machine_read(&m, 0xC000) == 0x03,
+          "window 1 not mapped to RAM bank 3");
+    cleanup_vmachine(&m);
+}
+
+static void test_window1_rom_bank(void) {
+    vmachine_t m;
+    int ok;
+    setup(&m, image, sizeof(image));
+    m.rom[5 * 0x4000L] = 0x66;
+    machine_write(&m, 0xC000, 0x85);
+    ok = machine_read(&m, 0x8000) == 0x66;
+    machine_write(&m, 0x8000, 0x00);
+    check("window 1 rom bank",
+          ok && m.rom[5 * 0x4000L] == 0x66,
+          "ROM bank 5 not visible or not read-only in window 1");
+    cleanup_vmachine(&m);
+}
+
+static void test_window2_ram_bank(void) {
+    vmachine_t m;
+    setup(&m, image, sizeof(image));
+    machine_write(&m, 0xC001, 0x02);
+    machine_write(&m, 0xFFFE, 0x77);
+    check("window 2 ram bank",
+          m.ram[2 * 0x4000L + 0x3FFE] == 0x77,
+          "window 2 not mapped to RAM bank 2");
+    cleanup_vmachine(&m);
+}
+
+static void test_window_aliasing(void) {
+    vmachine_t m;
+    setup(&m, image, sizeof(image));
+    machine_write(&m, 0xC000, 0x02);
+    machine_write(&m, 0xC001, 0x02);
+    machine_write(&m, 0x9000, 0x88);
+    check("window aliasing",
+          machine_read(&m, 0xD000) == 0x88,
+          "same bank in both windows does not alias");
+    cleanup_vmachine(&m);
+}
+
+static void test_ram_bank6_aliases_fixed(void) {
+    vmachine_t m;
+    setup(&m, image, sizeof(image));
+    machine_write(&m, 0xC000, 0x06);
+    machine_write(&m, 0x8000, 0x99);
+    check("ram bank 6 aliases fixed ram",
+          machine_read(&m, 0x0000) == 0x99,
+          "RAM bank 6 is not fixed block 6");
+    cleanup_vmachine(&m);
+}
+
+static void test_register_full_byte(void) {
+    vmachine_t m;
+    int ok;
+    setup(&m, image, sizeof(image));
+    machine_write(&m, 0xC000, 0x0B);
+    ok = machine_read(&m, 0xC000) == 0x0B;
+    machine_write(&m, 0x8000, 0x42);
+    check("register stores full byte",
+          ok && m.ram[3 * 0x4000L] == 0x42,
+          "reserved bits lost or bank bits misread");
+    cleanup_vmachine(&m);
+}
+
+static void test_counts_read_only(void) {
+    vmachine_t m;
+    setup(&m, image, sizeof(image));
+    machine_write(&m, 0xC002, 0x00);
+    check("bank counts read-only",
+          machine_read(&m, 0xC002) == 0x86,
+          "bank count register changed");
+    cleanup_vmachine(&m);
+}
+
+static void test_slot0_reserved(void) {
+    vmachine_t m;
+    setup(&m, image, sizeof(image));
+    check("slot 0 reserved registers",
+          machine_read(&m, 0xC003) == 0xFF && machine_read(&m, 0xC00F) == 0xFF,
+          "reserved slot 0 registers not $FF");
+    cleanup_vmachine(&m);
+}
+
+static void test_vmachine_reset_restores(void) {
+    vmachine_t m;
+    address vector;
+    setup(&m, image, sizeof(image));
+    machine_write(&m, 0xC000, 0x03);
+    machine_write(&m, 0xC001, 0x01);
+    vmachine_reset(&m);
+    cpu_step(&m.c); /* the CPU fetches the reset vector on its next step */
+    vector = (address)(image[0x2FFC] | (image[0x2FFD] << 8));
+    check("vmachine_reset restores banks",
+          machine_read(&m, 0xC000) == 0x00 &&
+          machine_read(&m, 0xC001) == 0x80 &&
+          machine_read(&m, 0xD000) == image[0] &&
+          m.c.pc == vector,
+          "banks not restored before reset vector fetch");
+    cleanup_vmachine(&m);
+}
+
 int main(void) {
     long i;
     for (i = 0; i < (long)sizeof(image); i++) {
@@ -155,6 +291,18 @@ int main(void) {
     test_protect_blocks_ram_write();
     test_unmapped_slot_space();
     test_empty_rom_image();
+
+    printf("\n--- Bank Register Tests ---\n");
+    test_bank_register_defaults();
+    test_window1_ram_bank();
+    test_window1_rom_bank();
+    test_window2_ram_bank();
+    test_window_aliasing();
+    test_ram_bank6_aliases_fixed();
+    test_register_full_byte();
+    test_counts_read_only();
+    test_slot0_reserved();
+    test_vmachine_reset_restores();
 
     printf("\n============================\n");
     printf("Tests passed: %d\n", tests_passed);

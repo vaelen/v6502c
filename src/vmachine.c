@@ -75,8 +75,33 @@ static bool is_slot_space(address a) {
   return a >= 0xC000 && a <= 0xCFFF;
 }
 
+/* Slot 0 bank control registers: $C000-$C00F. */
+static byte bank_read(vmachine_t *machine, byte reg) {
+  switch (reg) {
+  case 0x00:
+  case 0x01:
+    return machine->bank[reg];
+  case 0x02:
+    return (byte)((VMACHINE_ROM_BANKS << 4) | VMACHINE_RAM_BANKS);
+  default:
+    return 0xFF;
+  }
+}
+
+static void bank_write(vmachine_t *machine, byte reg, byte b) {
+  if (reg == 0x00 || reg == 0x01) {
+    machine->bank[reg] = b;
+    vmachine_remap(machine);
+  }
+  /* $C002 is read-only; $C003-$C00F are reserved */
+}
+
 byte machine_read(vmachine_t *machine, address a) {
   if (is_slot_space(a)) {
+    /* Slot 0, bank control: $C000-$C00F */
+    if ((a & 0xFFF0) == 0xC000) {
+      return bank_read(machine, (byte)(a & 0x0F));
+    }
     /* ACIA #1: $C010-$C013 */
     if (a >= 0xC010 && a <= 0xC013) {
       return acia_read(machine->acia1, (byte)(a & 0x03));
@@ -101,8 +126,12 @@ byte machine_read(vmachine_t *machine, address a) {
 
 void machine_write(vmachine_t *machine, address a, byte b) {
   if (is_slot_space(a)) {
+    /* Slot 0, bank control: $C000-$C00F */
+    if ((a & 0xFFF0) == 0xC000) {
+      bank_write(machine, (byte)(a & 0x0F), b);
+    }
     /* ACIA #1: $C010-$C013 */
-    if (a >= 0xC010 && a <= 0xC013) {
+    else if (a >= 0xC010 && a <= 0xC013) {
       acia_write(machine->acia1, (byte)(a & 0x03), b);
     }
     /* ACIA #2: $C020-$C023 */
@@ -194,6 +223,14 @@ int init_vmachine(vmachine_t *machine, vmachine_config_t *config) {
   vmachine_remap(machine);
 
   return 0;
+}
+
+/* Restore the power-on bank configuration, then reset the CPU. */
+void vmachine_reset(vmachine_t *machine) {
+  machine->bank[0] = VMACHINE_W1_DEFAULT;
+  machine->bank[1] = VMACHINE_W2_DEFAULT;
+  vmachine_remap(machine);
+  cpu_reset(&machine->c);
 }
 
 /* Clean up the virtual machine instance. */

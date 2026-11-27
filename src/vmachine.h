@@ -92,6 +92,10 @@ typedef struct vmachine_config {
 int init_vmachine(vmachine_t *machine, vmachine_config_t *config);
 void cleanup_vmachine(vmachine_t *machine);
 
+/* Restore the power-on bank configuration, then reset the CPU. Use this
+ * instead of cpu_reset() so the reset vector comes from ROM bank 0. */
+void vmachine_reset(vmachine_t *machine);
+
 /* Machine I/O functions (for CPU callbacks) */
 void machine_tick(vmachine_t *machine);
 byte machine_read(vmachine_t *machine, address a);
