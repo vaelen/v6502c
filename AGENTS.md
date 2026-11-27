@@ -6,7 +6,7 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ```bash
 make              # libv6502 (.a + .so), v6502c, hello, bin2woz
-make test         # build and run cputest, devtest, addrtest
+make test         # build and run cputest, devtest, addrtest, vmtest
 make clean        # remove bin/, obj/, lib/ contents
 ```
 
@@ -22,6 +22,7 @@ converted with `./bin/bin2woz D000 msbasic/tmp/v6502c.bin > rom/basic.woz`.
 ./bin/v6502c rom/basic.woz config/basic   # BASIC, driven by a monitor script
 ./bin/v6502c rom/basic.woz                # no script: auto reset + run, verbose
 ./bin/v6502c rom/basic.woz config/memdump # dump all of memory, then quit
+./bin/v6502c rom/iotest.woz config/iotest # ACIA echo test ROM
 ./bin/hello                               # standalone embedded example
 ```
 
@@ -46,7 +47,7 @@ then BASIC and the monitor compete for the same input.
 | `src/vtypes.h`       | `byte`, `address`, `bool` typedefs                              |
 | `src/devices.{c,h}`  | 6551 ACIA, 6522 VIA, and a custom file I/O device               |
 | `src/addrlist.{c,h}` | Address-range list used for write protection                    |
-| `src/vmachine.{c,h}` | Example machine: 64K memory, device decoding, protection        |
+| `src/vmachine.{c,h}` | Example machine: banked RAM/ROM, slot decoding, bank registers  |
 | `src/monitor.{c,h}`  | Wozmon-compatible monitor REPL and script interpreter           |
 | `utils/cli.c`        | `bin/v6502c` entry point: ROM loading, PTY setup, argv handling  |
 | `utils/bin2woz.c`    | Raw binary → Wozmon text format converter                       |
@@ -78,38 +79,52 @@ switches between `CPU_6502` and `CPU_65C02` BCD flag behavior (65C02 default).
 
 ### vmachine Memory Map
 
+Physical memory is 128K RAM plus 128K ROM in 16K banks. `Hardware.md` is the
+full design; the emulator follows it.
+
 | Range         | Contents                                                     |
 |---------------|--------------------------------------------------------------|
-| `$0000-$BFFF` | RAM (BASIC program space starts at `$0400`)                  |
+| `$0000-$7FFF` | Fixed RAM (BASIC program space starts at `$0400`)            |
+| `$8000-$BFFF` | Window 1: any RAM/ROM bank, set by `$C000` (reset: RAM 0)    |
 | `$C000-$C0FF` | I/O page: 16-byte register window per slot (`$C0n0-$C0nF`)   |
 | `$C100-$CFFF` | Slot firmware: 256-byte ROM page per slot (`$Cn00-$CnFF`)    |
-| `$D000-$F7FF` | BASIC ROM                                                    |
-| `$F800-$FFF9` | Extension ROM (line editor, ACIA/file glue)                  |
-| `$FFFA-$FFFF` | NMI / RESET / IRQ vectors                                    |
+| `$D000-$FFFF` | Window 2: any RAM/ROM bank, set by `$C001` (reset: ROM 0)    |
+
+At reset, ROM bank 0 holds BASIC at `$D000-$F7FF`, the extension ROM (line
+editor, ACIA/file glue) at `$F800-$FFF9`, and the vectors at `$FFFA-$FFFF`.
 
 Slots (Apple II-style; slot *n* = registers `$C0n0` + firmware `$Cn00`):
 
 | Slot | Device                                                  |
 |------|---------------------------------------------------------|
-| 0    | Reserved for the system (no firmware page)              |
+| 0    | Bank control: `$C000`/`$C001` windows, `$C002` counts   |
 | 1    | ACIA #1 — console (decodes `$C010-$C013`)               |
 | 2    | ACIA #2 — present but disconnected (`$C020-$C023`)      |
 | 3    | VIA — ports, two timers, IRQ (`$C030-$C03F`)            |
 | 4    | File I/O device — BASIC `LOAD`/`SAVE` (`$C040-$C04F`)   |
 | 5-F  | Empty; available for custom devices                     |
 
-Slot assignments are hardcoded in `vmachine_read`/`vmachine_write`; there is no
-probing. No built-in device supplies firmware.
+Window register format: bit 7 = ROM, bits 2-0 = bank. `$C002` reads `$86`
+(8 ROM banks, 6 RAM banks). Slot assignments are hardcoded in
+`machine_read`/`machine_write`; there is no probing. No built-in device
+supplies firmware.
 
 ## Gotchas
 
-- **ROM is not decoded, it is protected.** `vmachine_t.mem` is a flat 64K array;
-  `$D000-$FFFF` is read-only only because `config/*` issues `PROTECT` commands.
-  Device windows are decoded *before* the protection check, so `$C010-$C04F`
-  always reach hardware.
-- **Reserved slot space inside `$C000-$CFFF` behaves as ordinary RAM.** This is
-  an implementation accident, not part of the design — don't write code or docs
-  that rely on it.
+- **Memory goes through a bank map.** `vmachine_t` has `ram` and `rom` arrays
+  (128K each, heap-allocated) and `map[4]`/`map_rom[4]`, one entry per 16K CPU
+  region, rebuilt by writes to `$C000`/`$C001`. Fixed RAM `$0000-$7FFF` is
+  physical RAM blocks 6-7, so RAM banks 6 and 7 alias it.
+- **ROM banks are read-only.** Writes to a window showing ROM are ignored. Config
+  scripts therefore cannot change ROM: its contents come only from the image
+  given as the first command-line argument, loaded into ROM bank 0 at offset
+  `$1000`. `PROTECT`/`UNPROTECT` still work, but only matter for RAM.
+- **Unmapped slot space reads `$FF` and ignores writes.** That covers every
+  address in `$C000-$CFFF` no device decodes, including the hidden bottom 4K of
+  whatever bank window 2 shows.
+- **Reset through `vmachine_reset`, not `cpu_reset`.** It restores the window
+  registers first; a bare `cpu_reset` after software switched window 2 would
+  fetch the reset vector from the wrong bank.
 - **`tick` fires once per instruction, not once per cycle**, despite the comment
   in `v6502.h`. VIA timers therefore count instructions. The emulator is not
   cycle-accurate by design.
@@ -137,8 +152,9 @@ probing. No built-in device supplies firmware.
 - `tests/cputest.c` — 32 instruction/flag/interrupt/BCD tests
 - `tests/devtest.c` — 27 ACIA, VIA, and file I/O device tests
 - `tests/addrtest.c` — 30 address-range list tests
+- `tests/vmtest.c` — 17 memory map and bank register tests
 
-Color-coded pass/fail output. `make test` runs all three.
+Color-coded pass/fail output. `make test` runs all four.
 
 ## Incomplete Features
 

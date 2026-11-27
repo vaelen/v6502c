@@ -187,8 +187,8 @@ void print_help(void) {
   puts("Data Import / Export:");
   puts("  LOAD <FILENAME>           - Load Wozmon formatted data.");
   puts("  SAVE 1000.10F0 <FILENAME> - Save data in Wozmon format.");
-  puts("  PROTECT D000.FFFF         - Protect memory range from writes.");
-  puts("  UNPROTECT D000.FFFF       - Unprotect memory range for writes.");
+  puts("  PROTECT 0200.02FF         - Protect RAM range from writes.");
+  puts("  UNPROTECT 0200.02FF       - Unprotect RAM range for writes.");
 }
 
 void not_implemented(void) {
@@ -391,7 +391,7 @@ int parse_command(vmachine_t *machine, char *cmdbuf) {
   } else if (!strcmp("Q", cmd) || !strcmp("QUIT", cmd)) {
     return 1;
   } else if (!strcmp("R", cmd) || !strcmp("RESET", cmd)) {
-    cpu_reset(c);
+    vmachine_reset(machine);
     cpu_step(c);
   } else if (!strcmp("S", cmd) || !strcmp("STEP", cmd)) {
     cpu_step(c);

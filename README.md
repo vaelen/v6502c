@@ -59,7 +59,6 @@ Copyright (c) 2025, Andrew C. Young <andrew@vaelen.org>
 
 Processing command-line script files...
 Loading config/basic
-Protecting memory range D000.FFFF
 ```
 
 Then connect a terminal to the first PTY:
@@ -105,7 +104,6 @@ To start BASIC by hand instead:
 
 ```
 $ ./bin/v6502c rom/basic.woz
-=> PROTECT D000.FFFF
 => F01A R
 ```
 
@@ -144,8 +142,8 @@ Memory Access (Wozmon Compatible)
 Data Import / Export:
   LOAD <FILENAME>           - Load Wozmon formatted data.
   SAVE 1000.10F0 <FILENAME> - Save data in Wozmon format.
-  PROTECT D000.FFFF         - Protect memory range from writes.
-  UNPROTECT D000.FFFF       - Unprotect memory range for writes.
+  PROTECT 0200.02FF         - Protect RAM range from writes.
+  UNPROTECT 0200.02FF       - Unprotect RAM range for writes.
 ```
 
 Script files contain these same commands. Lines starting with `;` are comments.
@@ -158,18 +156,39 @@ The default machine uses an Apple II-inspired memory layout:
 |---------------|-------------------------------------------------|
 | `$0000-$00FF` | Zero page                                       |
 | `$0100-$01FF` | Stack                                           |
-| `$0200-$BFFF` | RAM (BASIC program space starts at `$0400`)     |
+| `$0200-$7FFF` | Fixed RAM (BASIC programs start at `$0400`)     |
+| `$8000-$BFFF` | Window 1: RAM or ROM bank set by `$C000`        |
 | `$C000-$C0FF` | I/O page: one 16-byte register window per slot  |
 | `$C100-$CFFF` | Slot firmware: one 256-byte ROM page per slot   |
+| `$D000-$FFFF` | Window 2: RAM or ROM bank set by `$C001`        |
+
+At reset, window 1 shows RAM bank 0 and window 2 shows ROM bank 0:
+
+| Address Range | ROM bank 0 contents                             |
+|---------------|-------------------------------------------------|
 | `$D000-$F7FF` | BASIC ROM                                       |
 | `$F800-$FFF9` | Extension ROM — line editor and I/O routines    |
 | `$FFFA-$FFFB` | NMI vector                                      |
 | `$FFFC-$FFFD` | RESET vector                                    |
 | `$FFFE-$FFFF` | IRQ/BRK vector                                  |
 
-ROM is read-only because `config/*` issues `PROTECT` commands, not because of
-address decoding — the machine's memory is a flat 64K array with the device
-windows layered on top.
+Physical memory is 128K of RAM (32K fixed plus six 16K banks) and 128K of ROM
+(eight 16K banks). ROM banks are read-only: writes to a window showing ROM are
+ignored, and ROM bank 0's contents come from the image given as the first
+argument. `PROTECT` and `UNPROTECT` are a debugging aid for RAM.
+
+### Bank Registers
+
+| Address       | R/W | Contents                                   | Reset value   |
+|---------------|-----|--------------------------------------------|---------------|
+| `$C000`       | R/W | Window 1 bank (`$8000-$BFFF`)              | `$00` (RAM 0) |
+| `$C001`       | R/W | Window 2 bank (`$C000-$FFFF`)              | `$80` (ROM 0) |
+| `$C002`       | R   | Bank counts: ROM high nibble, RAM low      | `$86`         |
+
+In a window register, bit 7 selects ROM (1) or RAM (0) and bits 2-0 select the
+bank. Window 2's bottom 4K is hidden behind the slot space. `Hardware.md`
+describes the hardware this follows, including the rules for switching window 2
+safely.
 
 ### Expansion Slots
 
@@ -179,7 +198,7 @@ optionally supply firmware in `$Cn00-$CnFF`:
 
 | Slot  | Registers     | Firmware      | Device                    |
 |-------|---------------|---------------|---------------------------|
-| 0     | `$C000-$C00F` | (none)        | Reserved for the system   |
+| 0     | `$C000-$C00F` | (none)        | Bank control              |
 | 1     | `$C010-$C01F` | `$C100-$C1FF` | 6551 ACIA, console        |
 | 2     | `$C020-$C02F` | `$C200-$C2FF` | 6551 ACIA, not connected  |
 | 3     | `$C030-$C03F` | `$C300-$C3FF` | 6522 VIA                  |
@@ -187,8 +206,8 @@ optionally supply firmware in `$Cn00-$CnFF`:
 | 5-F   | `$C050-$C0FF` | `$C500-$CFFF` | Empty                     |
 
 Slot assignments are fixed; any empty slot is available for a custom device.
-Slot space that no device decodes is reserved. It currently behaves as ordinary
-RAM, but programs should not rely on that.
+Slot space that no device decodes is reserved: it reads `$FF`, and writes to it
+are ignored.
 
 ## Emulated Devices
 
@@ -336,10 +355,10 @@ character device, and `$FF01` as a halt register whose write callback calls
 $ make test
 ```
 
-Three suites, 89 tests: `tests/cputest.c` covers instructions, flags,
+Four suites, 106 tests: `tests/cputest.c` covers instructions, flags,
 interrupts, and BCD mode for both CPU variants; `tests/devtest.c` covers the
 three devices; `tests/addrtest.c` covers the address-range list used for write
-protection.
+protection; `tests/vmtest.c` covers the memory map and bank registers.
 
 ## Status
 

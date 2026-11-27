@@ -366,7 +366,7 @@ int main(int argc, char** argv) {
     sleep(2); /* Give the user time to connect a terminal */
     V6502C_TRACE = FALSE;
     V6502C_VERBOSE = TRUE;
-    cpu_reset(&machine.c);
+    vmachine_reset(&machine);
     cpu_step(&machine.c);
     cpu_run(&machine.c);
   }

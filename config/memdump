@@ -1,8 +1,5 @@
-; V6502C BASIC startup script
-; This file is loaded by the emulator on startup
-
-; First, load the BASIC ROM
-LOAD rom/basic.woz
+; V6502C memory dump script
+; Dumps the CPU's view of memory, then exits.
 
 ; Dump memory
 0000.FFFF

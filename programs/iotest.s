@@ -17,9 +17,11 @@ DCD         = $20       ; Bit 5: Data Carrier Detect
 DSR         = $40       ; Bit 6: Data Set Ready
 IRQ         = $80       ; Bit 7: Interrupt Request
 
-; Reset vector
-        .org $FFFC
+; CPU vectors
+        .org $FFFA
+        .word START     ; NMI vector
         .word START     ; Reset vector points to START
+        .word START     ; IRQ/BRK vector
 
         .org $D000
 START:

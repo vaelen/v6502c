@@ -20,6 +20,7 @@ v6502c/
 ├── Makefile              # Build configuration (clang, ANSI mode)
 ├── README.md             # User documentation
 ├── AGENTS.md             # Guidance for AI coding agents
+├── Hardware.md           # Hardware design the emulated machine follows
 ├── LICENSE               # MIT License
 ├── bin/                  # Compiled binaries (v6502c, hello, bin2woz)
 ├── lib/                  # libv6502.a and libv6502.so
@@ -33,11 +34,11 @@ v6502c/
 │   ├── inst.h            # Instruction/addressing mode lookup tables
 │   ├── devices.{c,h}     # 6551 ACIA, 6522 VIA, file I/O device
 │   ├── addrlist.{c,h}    # Address-range list (write protection)
-│   ├── vmachine.{c,h}    # Example machine: memory, device decoding
+│   ├── vmachine.{c,h}    # Example machine: banked memory, slot decoding
 │   ├── monitor.{c,h}     # Wozmon-compatible monitor and script interpreter
 │   ├── hello.{c,h,s}     # Standalone embedding example
 │   └── infloop.s         # Infinite loop test program
-├── tests/                # cputest.c, devtest.c, addrtest.c
+├── tests/                # cputest.c, devtest.c, addrtest.c, vmtest.c
 ├── utils/
 │   ├── cli.c             # bin/v6502c entry point
 │   └── bin2woz.c         # Binary → Wozmon format converter
@@ -82,8 +83,9 @@ about 60 lines. Everything above it is optional:
 
 - `devices.c` implements peripherals as plain structs with `read`/`write`
   functions taking a register offset, so a host can map them anywhere.
-- `vmachine.c` is the reference machine: a flat 64K `mem[]` array, address
-  decoding for the four devices, and a write-protection list.
+- `vmachine.c` is the reference machine: 128K of RAM and 128K of ROM mapped
+  through two bank windows, slot decoding for the devices, and a
+  write-protection list.
 - `monitor.c` is a Wozmon-compatible command interpreter that reads either from
   a terminal or from a script file.
 
@@ -98,16 +100,21 @@ The vMachine memory map is Apple II-inspired:
 |---------------|-------------------------------------------------|
 | `$0000-$00FF` | Zero page                                       |
 | `$0100-$01FF` | Stack                                           |
-| `$0200-$BFFF` | RAM (BASIC program space starts at `$0400`)     |
+| `$0200-$7FFF` | Fixed RAM (BASIC programs start at `$0400`)     |
+| `$8000-$BFFF` | Window 1: RAM or ROM bank set by `$C000`        |
 | `$C000-$C0FF` | I/O page: one 16-byte register window per slot  |
 | `$C100-$CFFF` | Slot firmware: one 256-byte ROM page per slot   |
-| `$D000-$F7FF` | BASIC ROM                                       |
-| `$F800-$FFF9` | Extension ROM (line editor, ACIA and file glue) |
-| `$FFFA-$FFFF` | NMI / RESET / IRQ vectors                       |
+| `$D000-$FFFF` | Window 2: RAM or ROM bank set by `$C001`        |
 
-ROM is enforced by the write-protection list rather than by address decoding, so
-a machine that skips the `PROTECT` commands in `config/*` has 64K of writable
-RAM with devices layered on top.
+Physical memory is 128K of RAM (32K fixed plus six 16K banks) and 128K of ROM
+(eight 16K banks). At reset, window 1 shows RAM bank 0 and window 2 shows ROM
+bank 0, which holds BASIC at `$D000-$F7FF`, the extension ROM (line editor,
+ACIA and file glue) at `$F800-$FFF9`, and the vectors at `$FFFA-$FFFF`. BASIC
+uses all 47K from `$0400` to `$BFFF`.
+
+ROM banks are read-only: writes to a window showing ROM are ignored. The ROM's
+contents come from the image given on the command line. See `Hardware.md` for
+the bank registers and the hardware design this follows.
 
 ### Expansion Slots
 
@@ -116,7 +123,7 @@ slot design:
 
 | Slot  | Registers     | Firmware      | Device                    |
 |-------|---------------|---------------|---------------------------|
-| 0     | `$C000-$C00F` | (none)        | Reserved for the system   |
+| 0     | `$C000-$C00F` | (none)        | Bank control              |
 | 1     | `$C010-$C01F` | `$C100-$C1FF` | 6551 ACIA, console        |
 | 2     | `$C020-$C02F` | `$C200-$C2FF` | 6551 ACIA, not connected  |
 | 3     | `$C030-$C03F` | `$C300-$C3FF` | 6522 VIA                  |
@@ -132,9 +139,8 @@ and does not probe for devices. Any empty slot is available for a custom device.
 
 Slot space that no device decodes is reserved. That includes the unused bytes of
 a register window (the ACIA decodes only 4 of its 16) and every firmware page,
-since none of the built-in devices supply firmware. The current implementation
-happens to back reserved slot space with ordinary RAM; programs should not rely
-on that, and BASIC does not use it.
+since none of the built-in devices supply firmware. Reserved slot space reads
+`$FF`, and writes to it are ignored.
 
 ### Adding a Device
 
@@ -209,7 +215,7 @@ Wozmon-compatible command interpreter:
 - Register inspection and modification (`?`, `PC`, `A`, `X`, `Y`, `SR`, `SP`)
 - Memory examination and editing (`FFFF`, `FF00.FFFF`, `FFFF: FF FE`, `:FF`)
 - `RESET`, `STEP`, `GO`, `TRACE` execution control
-- `PROTECT` / `UNPROTECT` address ranges
+- `PROTECT` / `UNPROTECT` RAM address ranges (ROM banks are always read-only)
 - `LOAD` / `SAVE` in Wozmon format
 - `CPU 6502` / `CPU 65C02` variant selection
 - `VERBOSE` toggling for device and protection logging
@@ -226,6 +232,7 @@ The same interpreter reads script files, which is how `config/basic`,
 - BCD mode for ADC and SBC, with per-variant flag behavior
 - IRQ, NMI, and BRK servicing
 - ACIA, VIA, and file I/O device emulation
+- Banked RAM and read-only ROM with two 16K windows
 - Write-protected memory ranges
 - Wozmon-compatible monitor with scripting
 - Static and shared library builds
@@ -234,13 +241,14 @@ The same interpreter reads script files, which is how `config/basic`,
 
 ### Test Coverage
 
-`make test` builds and runs three suites, 89 tests total:
+`make test` builds and runs four suites, 106 tests total:
 
 | Suite            | Tests | Covers                                         |
 |------------------|-------|------------------------------------------------|
 | `tests/cputest`  | 32    | Instructions, flags, interrupts, BCD, variants |
 | `tests/devtest`  | 27    | ACIA, VIA timers, file I/O device              |
 | `tests/addrtest` | 30    | Address-range list add/remove/query            |
+| `tests/vmtest`   | 17    | Memory map, bank windows, bank registers       |
 
 ## What Remains To Be Done
 
@@ -327,10 +335,9 @@ device and `$FF01` as a halt register whose write callback calls `cpu_halt()`.
 $ ./bin/v6502c rom/basic.woz config/basic
 ```
 
-`config/basic` patches the IRQ/BRK vector at `$FFFE` to `$F01B`, write-protects
-`$C000` and `$D000-$FFFF`, enables verbose logging, then resets and runs. Remove
-its `VERBOSE` line for output that is not interleaved with per-byte ACIA logging.
-Its `LOAD rom/basic.woz` line is redundant now that the ROM is passed as argv[1].
+`config/basic` enables verbose logging, then resets and runs. Remove its
+`VERBOSE` line for output that is not interleaved with per-byte ACIA logging.
+The ROM image always comes from the first argument; scripts cannot change ROM.
 
 ### Interactive Session
 
@@ -344,7 +351,6 @@ Copyright (c) 2025, Andrew C. Young <andrew@vaelen.org>
 
 Processing command-line script files...
 Loading config/basic
-Protecting memory range D000.FFFF
 Type 'help' for help.
 
 => ?
