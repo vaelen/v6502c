@@ -100,12 +100,12 @@ static void test_window1_default_ram_bank0(void) {
     cleanup_vmachine(&m);
 }
 
-static void test_rom_bank_read_only(void) {
+static void test_stray_rom_write_ignored(void) {
     vmachine_t m;
     setup(&m, image, sizeof(image));
     machine_write(&m, 0xD000, 0x99);
     machine_write(&m, 0xFFFE, 0x1B);
-    check("rom bank is read-only",
+    check("stray rom write ignored",
           m.rom[0x1000] == image[0] &&
           m.rom[0x3FFE] == image[0x2FFE] &&
           machine_read(&m, 0xFFFE) == image[0x2FFE],
@@ -141,19 +141,164 @@ static void test_unmapped_slot_space(void) {
     ok = ok &&
          machine_read(&m, 0xC100) == 0xFF &&
          machine_read(&m, 0xCFFF) == 0xFF &&
-         m.rom[0x0100] == 0 &&
-         m.rom[0x0FFF] == 0;
+         m.rom[0x0100] == 0xFF &&
+         m.rom[0x0FFF] == 0xFF;
     check("unmapped slot space", ok,
           "unmapped slot space not $FF or writes leaked into memory");
     cleanup_vmachine(&m);
 }
 
-static void test_empty_rom_image(void) {
+static void test_blank_flash(void) {
     vmachine_t m;
     setup(&m, image, 0);
-    check("empty rom image",
-          machine_read(&m, 0xD000) == 0 && machine_read(&m, 0xFFFF) == 0,
-          "ROM not zeroed");
+    check("blank flash reads $FF",
+          machine_read(&m, 0xD000) == 0xFF && machine_read(&m, 0xFFFF) == 0xFF &&
+          m.rom[0] == 0xFF && m.rom[VMACHINE_ROM_SIZE - 1] == 0xFF,
+          "unprogrammed flash not $FF");
+    cleanup_vmachine(&m);
+}
+
+static void test_chip_image(void) {
+    vmachine_t m;
+    static byte chip[VMACHINE_ROM_SIZE];
+    long i;
+    int ok;
+    for (i = 0; i < VMACHINE_ROM_SIZE; i++) {
+        chip[i] = (byte)(i * 3 + 5);
+    }
+    setup(&m, chip, sizeof(chip));
+    ok = m.rom[0] == chip[0] && m.rom[0x1FFFFL] == chip[0x1FFFFL] &&
+         machine_read(&m, 0xD000) == chip[0x1000];
+    cleanup_vmachine(&m);
+    setup(&m, chip, 0x4000); /* over 12K: still a chip image at offset 0 */
+    ok = ok && m.rom[0] == chip[0] && m.rom[0x3FFF] == chip[0x3FFF] &&
+         m.rom[0x4000] == 0xFF;
+    check("whole-chip image loads at flash offset 0", ok,
+          "image over 12K not loaded at offset 0");
+    cleanup_vmachine(&m);
+}
+
+/* Flash unlock: ROM 1 in window 1 puts flash $5555 at $9555; ROM 0 in
+ * window 2 (the default) puts flash $2AAA at $EAAA. */
+static void unlock(vmachine_t *m) {
+    machine_write(m, 0xC000, 0x81);
+    machine_write(m, 0x9555, 0xAA);
+    machine_write(m, 0xEAAA, 0x55);
+}
+
+static void flash_program(vmachine_t *m, byte bank, address a, byte b) {
+    unlock(m);
+    machine_write(m, 0x9555, 0xA0);
+    machine_write(m, 0xC000, bank);
+    machine_write(m, a, b);
+}
+
+static void finish(vmachine_t *m) {
+    long i;
+    for (i = 0; i < 100000L; i++) {
+        machine_tick(m);
+    }
+}
+
+static void test_flash_program(void) {
+    vmachine_t m;
+    setup(&m, image, 0);
+    flash_program(&m, 0x83, 0x8123, 0x5A);
+    finish(&m);
+    check("flash byte program",
+          m.rom[3 * 0x4000L + 0x123] == 0x5A && machine_read(&m, 0x8123) == 0x5A,
+          "byte not programmed into ROM bank 3");
+    cleanup_vmachine(&m);
+}
+
+static void test_flash_program_clears_bits_only(void) {
+    vmachine_t m;
+    setup(&m, image, 0);
+    flash_program(&m, 0x82, 0x8000, 0x0F);
+    finish(&m);
+    flash_program(&m, 0x82, 0x8000, 0xF0);
+    finish(&m);
+    check("flash program only clears bits",
+          m.rom[2 * 0x4000L] == 0x00,
+          "programming set bits back to 1");
+    cleanup_vmachine(&m);
+}
+
+static void test_flash_bad_sequence(void) {
+    vmachine_t m;
+    setup(&m, image, 0);
+    machine_write(&m, 0xC000, 0x81);
+    machine_write(&m, 0x9555, 0xAA);
+    machine_write(&m, 0x9555, 0x55);  /* wrong address: sequence aborts */
+    machine_write(&m, 0x9555, 0xA0);
+    machine_write(&m, 0x8000, 0x12);
+    check("bad flash sequence aborts",
+          m.rom[0x4000] == 0xFF && m.rom[0x5555] == 0xFF,
+          "broken unlock sequence still programmed");
+    cleanup_vmachine(&m);
+}
+
+static void test_flash_sector_erase(void) {
+    vmachine_t m;
+    long i;
+    int ok = 1;
+    setup(&m, image, 0);
+    memset(m.rom + 2 * 0x4000L, 0x00, 0x4000);
+    unlock(&m);
+    machine_write(&m, 0x9555, 0x80);
+    unlock(&m);
+    machine_write(&m, 0xC000, 0x82);
+    machine_write(&m, 0x9ABC, 0x30);  /* sector $9000-$9FFF of bank 2 */
+    finish(&m);
+    for (i = 0x1000; i < 0x2000; i++) {
+        ok = ok && m.rom[2 * 0x4000L + i] == 0xFF;
+    }
+    ok = ok && m.rom[2 * 0x4000L + 0x0FFF] == 0x00 &&
+         m.rom[2 * 0x4000L + 0x2000] == 0x00;
+    check("flash sector erase", ok, "4K sector not erased, or neighbors touched");
+    cleanup_vmachine(&m);
+}
+
+static void test_flash_chip_erase(void) {
+    vmachine_t m;
+    setup(&m, image, sizeof(image));
+    unlock(&m);
+    machine_write(&m, 0x9555, 0x80);
+    unlock(&m);
+    machine_write(&m, 0x9555, 0x10);
+    finish(&m);
+    check("flash chip erase",
+          m.rom[0x1000] == 0xFF && m.rom[0x3FFE] == 0xFF,
+          "chip not erased");
+    cleanup_vmachine(&m);
+}
+
+static void test_flash_software_id(void) {
+    vmachine_t m;
+    int ok;
+    setup(&m, image, sizeof(image));
+    unlock(&m);
+    machine_write(&m, 0x9555, 0x90);
+    machine_write(&m, 0xC000, 0x80);
+    ok = machine_read(&m, 0x8000) == 0xBF && machine_read(&m, 0x8001) == 0xB5;
+    machine_write(&m, 0x8000, 0xF0);
+    ok = ok && machine_read(&m, 0xD000) == image[0];
+    check("flash software id", ok, "expected $BF $B5, then array data after $F0");
+    cleanup_vmachine(&m);
+}
+
+static void test_flash_busy_status(void) {
+    vmachine_t m;
+    byte r1, r2;
+    setup(&m, image, 0);
+    flash_program(&m, 0x83, 0x8000, 0x12);
+    r1 = machine_read(&m, 0x8000);
+    r2 = machine_read(&m, 0x8000);
+    finish(&m);
+    check("flash busy status toggles DQ6",
+          ((r1 ^ r2) & 0x40) && (r1 & 0x80) == (~0x12 & 0x80) &&
+          machine_read(&m, 0x8000) == 0x12,
+          "no DQ6 toggle / DQ7 complement while busy");
     cleanup_vmachine(&m);
 }
 
@@ -287,10 +432,11 @@ int main(void) {
     test_rom_image_in_bank0();
     test_fixed_ram_rw();
     test_window1_default_ram_bank0();
-    test_rom_bank_read_only();
+    test_stray_rom_write_ignored();
     test_protect_blocks_ram_write();
     test_unmapped_slot_space();
-    test_empty_rom_image();
+    test_blank_flash();
+    test_chip_image();
 
     printf("\n--- Bank Register Tests ---\n");
     test_bank_register_defaults();
@@ -303,6 +449,15 @@ int main(void) {
     test_counts_read_only();
     test_slot0_reserved();
     test_vmachine_reset_restores();
+
+    printf("\n--- Flash Tests ---\n");
+    test_flash_program();
+    test_flash_program_clears_bits_only();
+    test_flash_bad_sequence();
+    test_flash_sector_erase();
+    test_flash_chip_erase();
+    test_flash_software_id();
+    test_flash_busy_status();
 
     printf("\n============================\n");
     printf("Tests passed: %d\n", tests_passed);

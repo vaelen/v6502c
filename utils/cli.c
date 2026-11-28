@@ -85,6 +85,10 @@ int load_binary_rom(const char *filename, byte *buffer, size_t max_size) {
     return -1;
   }
   bytes_read = fread(buffer, 1, max_size, f);
+  if (getc(f) != EOF) {
+    fprintf(stderr, "Warning: ROM file '%s' is larger than %d bytes; truncated\n",
+            filename, (int)max_size);
+  }
   fclose(f);
   return (int)bytes_read;
 }
@@ -307,7 +311,7 @@ int main(int argc, char** argv) {
   vmachine_t machine;
   vmachine_config_t config;
 
-  byte rom_data[VMACHINE_ROM_IMAGE_SIZE];
+  static byte rom_data[VMACHINE_ROM_SIZE]; /* static: too big for some stacks */
   size_t rom_size = 0;
   int loaded = 0;
   char *rom_filename = argv[1];
@@ -328,7 +332,8 @@ int main(int argc, char** argv) {
     return 1;
   }
   rom_size = (size_t)loaded;
-  printf("Loaded ROM: %s, Size: %d bytes\n", rom_filename, (int)rom_size);
+  printf("Loaded ROM: %s, Size: %ld bytes (%s)\n", rom_filename, (long)rom_size,
+         rom_size > VMACHINE_ROM_IMAGE_SIZE ? "whole flash chip" : "$D000 of ROM bank 0");
 
 #if defined(__CREATE_PTYS__)
   /* Allocate PTYs for ACIA devices */

@@ -222,6 +222,26 @@ With ROM bank 1 in window 1 (`$C000 = $81`) and ROM bank 0 in window 2
 sequence runs without switching banks. Writes to the bank registers do not
 disturb a sequence in progress, because the flash is not selected during them.
 
+The chip decodes only flash A14-A0 for commands, so any odd bank in window 1
+supplies `$5555` and any even bank in window 2 supplies `$2AAA`. Each cell below
+is one write, as CPU `address:data` with that mapping:
+
+| Operation    | 1         | 2         | 3         | 4         | 5         | 6         |
+|--------------|-----------|-----------|-----------|-----------|-----------|-----------|
+| Byte program | 9555:AA   | EAAA:55   | 9555:A0   | addr:data |           |           |
+| Sector erase | 9555:AA   | EAAA:55   | 9555:80   | 9555:AA   | EAAA:55   | sector:30 |
+| Chip erase   | 9555:AA   | EAAA:55   | 9555:80   | 9555:AA   | EAAA:55   | 9555:10   |
+| ID entry     | 9555:AA   | EAAA:55   | 9555:90   |           |           |           |
+| ID exit      | any:F0    |           |           |           |           |           |
+
+The final write of a program or erase goes to the target bank: switch window 1
+to it after the unlock writes, then write the data or sector command there.
+Programming only clears bits, so erase a sector (to `$FF`) before rewriting it.
+In ID mode, flash `$0000` reads `$BF` (SST) and `$0001` reads `$B5`. While a
+program or erase runs, every flash read returns status: DQ7 is the complement
+of the data being programmed (0 for an erase) and DQ6 toggles on each read, so
+two reads in a row match once it is done.
+
 The programming code must run from RAM: the flash cannot be read while it is
 programming or erasing. The flash's 4K sectors line up with `$D000`, `$E000` and
 `$F000` in window 2, and with each 4K of window 1.
@@ -333,7 +353,8 @@ on a board without one.
 | Area             | Hardware                                       | Emulator                                                  |
 |------------------|------------------------------------------------|-----------------------------------------------------------|
 | Unmapped `$Cxxx` | Floating data bus                              | Reads `$FF`, writes ignored                               |
-| Flash writes     | Ignored unless preceded by the unlock sequence | Always ignored; ROM banks are read-only                   |
+| Flash writes     | Ignored unless preceded by the unlock sequence | Program, erase and ID commands; busy time in instructions |
+| Flash `/WE`      | Jumper can disable writes                      | Always write-enabled                                      |
 | VIA timers       | Count PHI2 cycles                              | Count instructions                                        |
 | ACIA status      | W65C51N transmit bug                           | Correct status                                            |
 | File I/O device  | Not built                                      | Slot 4                                                    |

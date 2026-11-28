@@ -51,7 +51,7 @@ Start the emulator with the BASIC startup script:
 
 ```
 $ ./bin/v6502c rom/basic.woz config/basic
-Loaded ROM: rom/basic.woz, Size: 12288 bytes
+Loaded ROM: rom/basic.woz, Size: 12288 bytes ($D000 of ROM bank 0)
 ACIA1 PTY: /dev/pts/8
 ACIA2 PTY: /dev/pts/9
 v6502c v1.0
@@ -142,6 +142,7 @@ Memory Access (Wozmon Compatible)
 Data Import / Export:
   LOAD <FILENAME>           - Load Wozmon formatted data.
   SAVE 1000.10F0 <FILENAME> - Save data in Wozmon format.
+  SAVEROM <FILENAME>        - Save the 128K flash as a raw binary.
   PROTECT 0200.02FF         - Protect RAM range from writes.
   UNPROTECT 0200.02FF       - Unprotect RAM range for writes.
 ```
@@ -173,9 +174,13 @@ At reset, window 1 shows RAM bank 0 and window 2 shows ROM bank 0:
 | `$FFFE-$FFFF` | IRQ/BRK vector                                  |
 
 Physical memory is 128K of RAM (32K fixed plus six 16K banks) and 128K of ROM
-(eight 16K banks). ROM banks are read-only: writes to a window showing ROM are
-ignored, and ROM bank 0's contents come from the image given as the first
-argument. `PROTECT` and `UNPROTECT` are a debugging aid for RAM.
+(eight 16K banks). The ROM is an emulated SST39SF010A flash chip: software can
+program and erase it with the chip's command sequences (see `Hardware.md`), and
+other writes are ignored. The first argument supplies its initial contents: a
+`.woz` file or a raw binary of 12K or less fills `$D000-$FFFF` of ROM bank 0,
+and a larger raw binary is a whole-chip image of up to 128K. `SAVEROM <file>`
+saves the flash as a 128K image to load next time. `PROTECT` and `UNPROTECT`
+are a debugging aid for RAM.
 
 ### Bank Registers
 
@@ -355,10 +360,10 @@ character device, and `$FF01` as a halt register whose write callback calls
 $ make test
 ```
 
-Four suites, 106 tests: `tests/cputest.c` covers instructions, flags,
+Four suites, 114 tests: `tests/cputest.c` covers instructions, flags,
 interrupts, and BCD mode for both CPU variants; `tests/devtest.c` covers the
 three devices; `tests/addrtest.c` covers the address-range list used for write
-protection; `tests/vmtest.c` covers the memory map and bank registers.
+protection; `tests/vmtest.c` covers the memory map, bank registers, and flash commands.
 
 ## Status
 

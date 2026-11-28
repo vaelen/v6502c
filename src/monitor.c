@@ -187,6 +187,7 @@ void print_help(void) {
   puts("Data Import / Export:");
   puts("  LOAD <FILENAME>           - Load Wozmon formatted data.");
   puts("  SAVE 1000.10F0 <FILENAME> - Save data in Wozmon format.");
+  puts("  SAVEROM <FILENAME>        - Save the 128K flash as a raw binary.");
   puts("  PROTECT 0200.02FF         - Protect RAM range from writes.");
   puts("  UNPROTECT 0200.02FF       - Unprotect RAM range for writes.");
 }
@@ -373,6 +374,10 @@ int parse_command(vmachine_t *machine, char *cmdbuf) {
 
   parseargs(p, &argc, argv);
 
+  /* Far more time passes between monitor commands than any flash program or
+   * erase takes, so one started from the monitor has finished by now. */
+  machine->flash_busy = 0;
+
   cmd = argv[0];
   if (cmd == NULL) {
     cmd = "";
@@ -517,6 +522,21 @@ int parse_command(vmachine_t *machine, char *cmdbuf) {
       } else {
         filename = argv[2];
         write_file(machine, ar, filename);
+      }
+    }
+  } else if (!strcmp("SAVEROM", cmd)) {
+    if (argc == 1) {
+      puts("Please provide a filename.");
+    } else {
+      FILE *f = fopen(argv[1], "wb");
+      if (f == NULL ||
+          fwrite(machine->rom, 1, (size_t)VMACHINE_ROM_SIZE, f) != (size_t)VMACHINE_ROM_SIZE) {
+        printf("Unable to write %s\n", argv[1]);
+      } else {
+        printf("Saved flash to %s\n", argv[1]);
+      }
+      if (f != NULL) {
+        fclose(f);
       }
     }
   } else if (!strcmp("PROTECT", cmd)) {

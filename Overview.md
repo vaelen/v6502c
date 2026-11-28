@@ -112,8 +112,10 @@ bank 0, which holds BASIC at `$D000-$F7FF`, the extension ROM (line editor,
 ACIA and file glue) at `$F800-$FFF9`, and the vectors at `$FFFA-$FFFF`. BASIC
 uses all 47K from `$0400` to `$BFFF`.
 
-ROM banks are read-only: writes to a window showing ROM are ignored. The ROM's
-contents come from the image given on the command line. See `Hardware.md` for
+The ROM is an emulated SST39SF010A flash chip that software can program and
+erase; other writes to it are ignored. Its initial contents come from the image
+given on the command line: up to 12K at `$D000` of ROM bank 0, or a whole-chip
+image of up to 128K. See `Hardware.md` for
 the bank registers and the hardware design this follows.
 
 ### Expansion Slots
@@ -215,8 +217,8 @@ Wozmon-compatible command interpreter:
 - Register inspection and modification (`?`, `PC`, `A`, `X`, `Y`, `SR`, `SP`)
 - Memory examination and editing (`FFFF`, `FF00.FFFF`, `FFFF: FF FE`, `:FF`)
 - `RESET`, `STEP`, `GO`, `TRACE` execution control
-- `PROTECT` / `UNPROTECT` RAM address ranges (ROM banks are always read-only)
-- `LOAD` / `SAVE` in Wozmon format
+- `PROTECT` / `UNPROTECT` RAM address ranges (ROM is flash, written only by its command sequences)
+- `LOAD` / `SAVE` in Wozmon format, `SAVEROM` for the whole flash
 - `CPU 6502` / `CPU 65C02` variant selection
 - `VERBOSE` toggling for device and protection logging
 - SIGINT handling for graceful interruption of a running program
@@ -232,7 +234,8 @@ The same interpreter reads script files, which is how `config/basic`,
 - BCD mode for ADC and SBC, with per-variant flag behavior
 - IRQ, NMI, and BRK servicing
 - ACIA, VIA, and file I/O device emulation
-- Banked RAM and read-only ROM with two 16K windows
+- Banked RAM and flash ROM with two 16K windows
+- SST39SF010A flash commands: byte program, sector and chip erase, software ID
 - Write-protected memory ranges
 - Wozmon-compatible monitor with scripting
 - Static and shared library builds
@@ -241,14 +244,14 @@ The same interpreter reads script files, which is how `config/basic`,
 
 ### Test Coverage
 
-`make test` builds and runs four suites, 106 tests total:
+`make test` builds and runs four suites, 114 tests total:
 
 | Suite            | Tests | Covers                                         |
 |------------------|-------|------------------------------------------------|
 | `tests/cputest`  | 32    | Instructions, flags, interrupts, BCD, variants |
 | `tests/devtest`  | 27    | ACIA, VIA timers, file I/O device              |
 | `tests/addrtest` | 30    | Address-range list add/remove/query            |
-| `tests/vmtest`   | 17    | Memory map, bank windows, bank registers       |
+| `tests/vmtest`   | 25    | Memory map, bank registers, flash commands     |
 
 ## What Remains To Be Done
 
@@ -337,13 +340,14 @@ $ ./bin/v6502c rom/basic.woz config/basic
 
 `config/basic` enables verbose logging, then resets and runs. Remove its
 `VERBOSE` line for output that is not interleaved with per-byte ACIA logging.
-The ROM image always comes from the first argument; scripts cannot change ROM.
+The ROM image comes from the first argument; scripts change flash only through
+its command sequences.
 
 ### Interactive Session
 
 ```
 $ ./bin/v6502c rom/basic.woz config/basic
-Loaded ROM: rom/basic.woz, Size: 12288 bytes
+Loaded ROM: rom/basic.woz, Size: 12288 bytes ($D000 of ROM bank 0)
 ACIA1 PTY: /dev/pts/1
 ACIA2 PTY: /dev/pts/2
 v6502c v1.0

@@ -26,7 +26,10 @@ converted with `./bin/bin2woz D000 msbasic/tmp/v6502c.bin > rom/basic.woz`.
 ./bin/hello                               # standalone embedded example
 ```
 
-The first argument is always a ROM file (Wozmon format, loaded at `$D000`).
+The first argument is always a ROM file. A Wozmon file, or a raw binary of 12K
+or less, loads at `$D000` of ROM bank 0; a larger raw binary is a whole flash
+chip image (up to 128K) loaded at flash offset 0. `SAVEROM <file>` in the
+monitor writes the flash back out as a 128K image.
 Remaining arguments are monitor script files — plain text files of monitor
 commands, run before the interactive REPL starts. See `config/`.
 
@@ -115,10 +118,12 @@ supplies firmware.
   (128K each, heap-allocated) and `map[4]`/`map_rom[4]`, one entry per 16K CPU
   region, rebuilt by writes to `$C000`/`$C001`. Fixed RAM `$0000-$7FFF` is
   physical RAM blocks 6-7, so RAM banks 6 and 7 alias it.
-- **ROM banks are read-only.** Writes to a window showing ROM are ignored. Config
-  scripts therefore cannot change ROM: its contents come only from the image
-  given as the first command-line argument, loaded into ROM bank 0 at offset
-  `$1000`. `PROTECT`/`UNPROTECT` still work, but only matter for RAM.
+- **ROM is an emulated SST39SF010A.** A write to a window showing ROM is one bus
+  cycle of a flash command (unlock, program, erase, software ID); a stray write
+  does nothing. Blank flash reads `$FF`. During a program or erase, flash reads
+  return DQ6-toggle status for a set number of instructions (`machine_tick`
+  counts it down); each monitor command clears it, since real time between
+  commands is far longer. `PROTECT`/`UNPROTECT` only matter for RAM.
 - **Unmapped slot space reads `$FF` and ignores writes.** That covers every
   address in `$C000-$CFFF` no device decodes, including the hidden bottom 4K of
   whatever bank window 2 shows.
@@ -152,7 +157,7 @@ supplies firmware.
 - `tests/cputest.c` — 32 instruction/flag/interrupt/BCD tests
 - `tests/devtest.c` — 27 ACIA, VIA, and file I/O device tests
 - `tests/addrtest.c` — 30 address-range list tests
-- `tests/vmtest.c` — 17 memory map and bank register tests
+- `tests/vmtest.c` — 25 memory map, bank register, and flash tests
 
 Color-coded pass/fail output. `make test` runs all four.
 

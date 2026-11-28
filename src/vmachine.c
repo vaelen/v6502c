@@ -38,6 +38,11 @@ void machine_tick(vmachine_t *machine) {
     via_tick(machine->via);
   }
 
+  /* Count down a flash program or erase */
+  if (machine->flash_busy > 0) {
+    machine->flash_busy--;
+  }
+
   /* Call trace callback if tracing is enabled */
   if (V6502C_TRACE && machine->trace_fn != NULL) {
     machine->trace_fn(machine, &machine->prevc, &machine->c);
@@ -68,6 +73,85 @@ static void vmachine_remap(vmachine_t *machine) {
       machine->map_rom[2 + i] = FALSE;
     }
   }
+}
+
+/* Flash read at physical offset pa. While busy, returns status (DQ7 and the
+ * toggling DQ6), as the real chip does for every address. */
+static byte flash_read(vmachine_t *machine, unsigned long pa) {
+  if (machine->flash_busy > 0) {
+    machine->flash_dq6 ^= 0x40;
+    return (byte)(machine->flash_dq7 | machine->flash_dq6);
+  }
+  if (machine->flash_id) {
+    return (pa & 1) ? VMACHINE_FLASH_DEV_ID : VMACHINE_FLASH_MFR_ID;
+  }
+  return machine->rom[pa];
+}
+
+/* Flash write at physical offset pa: one bus cycle of a command sequence.
+ * Commands decode flash A14-A0 only, so any odd bank supplies $5555 and any
+ * even bank $2AAA. A write that breaks a sequence returns to idle. */
+static void flash_write(vmachine_t *machine, unsigned long pa, byte b) {
+  unsigned long cmd = pa & 0x7FFF;
+  byte step = machine->flash_step;
+
+  machine->flash_step = 0;
+  if (machine->flash_busy > 0) {
+    return;
+  }
+  switch (step) {
+  case 0:
+  case 3:
+    if (cmd == 0x5555 && b == 0xAA) {
+      machine->flash_step = (byte)(step + 1);
+    } else if (step == 0 && b == 0xF0) {
+      machine->flash_id = FALSE;
+    }
+    break;
+  case 1:
+  case 4:
+    if (cmd == 0x2AAA && b == 0x55) {
+      machine->flash_step = (byte)(step + 1);
+    }
+    break;
+  case 2:
+    if (cmd != 0x5555) {
+      break;
+    }
+    if (b == 0xA0) {
+      machine->flash_step = 6;
+    } else if (b == 0x80) {
+      machine->flash_step = 3;
+    } else if (b == 0x90) {
+      machine->flash_id = TRUE;
+    } else if (b == 0xF0) {
+      machine->flash_id = FALSE;
+    }
+    break;
+  case 5:
+    if (b == 0x30) {
+      memset(machine->rom + (pa & ~(VMACHINE_FLASH_SECTOR - 1)), 0xFF,
+             (size_t)VMACHINE_FLASH_SECTOR);
+      machine->flash_busy = VMACHINE_FLASH_SECT_TICKS;
+      machine->flash_dq7 = 0;
+    } else if (b == 0x10 && cmd == 0x5555) {
+      memset(machine->rom, 0xFF, (size_t)VMACHINE_ROM_SIZE);
+      machine->flash_busy = VMACHINE_FLASH_CHIP_TICKS;
+      machine->flash_dq7 = 0;
+    }
+    break;
+  case 6:
+    /* Programming can only clear bits */
+    machine->rom[pa] &= b;
+    machine->flash_busy = VMACHINE_FLASH_PROG_TICKS;
+    machine->flash_dq7 = (byte)(~b & 0x80);
+    break;
+  }
+}
+
+/* Physical flash offset of a CPU address in a ROM-mapped region. */
+static unsigned long flash_offset(vmachine_t *machine, address a) {
+  return (unsigned long)(machine->map[a >> 14] - machine->rom) + (a & 0x3FFF);
 }
 
 /* True for the slot space at $C000-$CFFF. */
@@ -121,6 +205,9 @@ byte machine_read(vmachine_t *machine, address a) {
     /* Nothing decodes this address */
     return 0xFF;
   }
+  if (machine->map_rom[a >> 14]) {
+    return flash_read(machine, flash_offset(machine, a));
+  }
   return machine->map[a >> 14][a & 0x3FFF];
 }
 
@@ -150,9 +237,7 @@ void machine_write(vmachine_t *machine, address a, byte b) {
     return;
   }
   if (machine->map_rom[a >> 14]) {
-    if (V6502C_VERBOSE) {
-      fprintf(stderr, "Write to ROM address %04X ignored\n", a);
-    }
+    flash_write(machine, flash_offset(machine, a), b);
     return;
   }
   if (is_address_protected(&machine->protected_ranges, a)) {
@@ -208,12 +293,21 @@ int init_vmachine(vmachine_t *machine, vmachine_config_t *config) {
 
   cpu_init(&machine->c);
 
-  /* Load the ROM image into ROM bank 0, where window 2 shows it at $D000 */
+  /* Blank flash reads $FF. Up to 12K of image goes into ROM bank 0, where
+   * window 2 shows it at $D000; a larger image is the whole chip. */
+  memset(machine->rom, 0xFF, (size_t)VMACHINE_ROM_SIZE);
+  machine->flash_step = 0;
+  machine->flash_id = FALSE;
+  machine->flash_busy = 0;
+  machine->flash_dq7 = 0;
+  machine->flash_dq6 = 0;
   image_size = config->rom_size;
-  if (image_size > VMACHINE_ROM_IMAGE_SIZE) {
-    image_size = VMACHINE_ROM_IMAGE_SIZE;
-  }
-  if (config->rom_data != NULL && image_size > 0) {
+  if (config->rom_data != NULL && image_size > VMACHINE_ROM_IMAGE_SIZE) {
+    if (image_size > (size_t)VMACHINE_ROM_SIZE) {
+      image_size = (size_t)VMACHINE_ROM_SIZE;
+    }
+    memcpy(machine->rom, config->rom_data, image_size);
+  } else if (config->rom_data != NULL && image_size > 0) {
     memcpy(machine->rom + VMACHINE_ROM_IMAGE_OFFSET, config->rom_data, image_size);
   }
 

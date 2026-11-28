@@ -51,10 +51,20 @@
 #define VMACHINE_W1_DEFAULT       0x00   /* RAM bank 0 */
 #define VMACHINE_W2_DEFAULT       0x80   /* ROM bank 0 */
 
-/* The ROM image passed on the command line covers $D000-$FFFF of ROM bank 0 */
+/* A ROM image of up to 12K covers $D000-$FFFF of ROM bank 0. A larger image
+ * is a whole-chip image (up to 128K) loaded at flash offset 0. */
 #define VMACHINE_ROM_START        0xD000
 #define VMACHINE_ROM_IMAGE_SIZE   0x3000
 #define VMACHINE_ROM_IMAGE_OFFSET 0x1000L
+
+/* SST39SF010A command emulation. Busy times are in instructions (tick fires
+ * once per instruction): about 1 MHz at ~3.5 cycles per instruction. */
+#define VMACHINE_FLASH_MFR_ID     0xBF
+#define VMACHINE_FLASH_DEV_ID     0xB5
+#define VMACHINE_FLASH_SECTOR     0x1000L
+#define VMACHINE_FLASH_PROG_TICKS  4L      /* ~14 us */
+#define VMACHINE_FLASH_SECT_TICKS  5000L   /* ~18 ms */
+#define VMACHINE_FLASH_CHIP_TICKS  20000L  /* ~70 ms */
 
 /* Forward declaration for trace callback */
 struct vmachine;
@@ -65,6 +75,11 @@ typedef struct vmachine {
   byte bank[2];     /* window registers: [0] = $C000, [1] = $C001 */
   byte *map[4];     /* base of the 16K block shown in each CPU region */
   bool map_rom[4];  /* TRUE if that region shows a ROM bank */
+  byte flash_step;  /* position in a flash command sequence, 0 = idle */
+  bool flash_id;    /* software ID mode */
+  long flash_busy;  /* instructions until program/erase completes */
+  byte flash_dq7;   /* DQ7 while busy: complement of data, 0 for erase */
+  byte flash_dq6;   /* DQ6 toggle bit */
   address_range_list protected_ranges;
   cpu c;
   cpu prevc;
