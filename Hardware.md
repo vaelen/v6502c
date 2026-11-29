@@ -73,12 +73,12 @@ data bus.
 ### Slot Decode
 
 ```
-/CREGION = 74HC138 Y6           ; $C000-$CFFF
+/SLOT_EN = 74HC138 Y6           ; $C000-$CFFF
            inputs  A=A13  B=A14  C=A15
            enables G1=+5V  /G2A=A12  /G2B=GND
 
 /PAGEn   = 74HC154 #1 Yn        ; page $Cn00-$CnFF
-           inputs  A11-A8,  enables /CREGION and GND
+           inputs  A11-A8,  enables /SLOT_EN and GND
 
 /SLOTn   = 74HC154 #2 Yn        ; registers $C0n0-$C0nF
            inputs  A7-A4,   enables /PAGE0 and GND
@@ -86,10 +86,11 @@ data bus.
 /FWn     = /PAGEn  (n = 1-F)    ; firmware page for slot n
 ```
 
-Tying `/G2A` to A12 means Y6 is active only when A15-A12 = `1100`, so
-`/CREGION` needs no inverters. `/PAGE0` is the I/O page and feeds the second
-'154, so the two decoders together produce all sixteen register selects and
-fifteen firmware selects.
+`/SLOT_EN` is low for any access to `$C000-$CFFF`, the whole slot region; it is
+not a per-slot select like `/SLOTn`. Tying `/G2A` to A12 means Y6 is active only
+when A15-A12 = `1100`, so `/SLOT_EN` needs no inverters. `/PAGE0` is the I/O
+page and feeds the second '154, so the two decoders together produce all sixteen
+register selects and fifteen firmware selects.
 
 None of these selects are qualified by PHI2. The 6551 and 6522 take PHI2
 directly, and every other write strobe below is qualified separately.
@@ -153,13 +154,13 @@ the current mapping. A new value takes effect on the next bus cycle.
 ### Bank Register Logic
 
 ```
-/MEMWE  = NAND(PHI2, NOT R/W)        ; 74HC00
-/MEMOE  = NAND(PHI2, R/W)            ; 74HC00
+/MEM_WE = NAND(PHI2, NOT R/W)        ; 74HC00
+/MEM_OE = NAND(PHI2, R/W)            ; 74HC00
 
-'139 write half:  /G = OR(/MEMWE, /SLOT0)   B,A = A1,A0
+'139 write half:  /G = OR(/MEM_WE, /SLOT0)   B,A = A1,A0
                   Y0 -> window 1 '273 CLK
                   Y1 -> window 2 '273 CLK
-'139 read half:   /G = OR(/MEMOE, /SLOT0)   B,A = A1,A0
+'139 read half:   /G = OR(/MEM_OE, /SLOT0)   B,A = A1,A0
                   Y0 -> window 1 '541 /OE1
                   Y1 -> window 2 '541 /OE1
                   Y2 -> bank count '541 /OE1
@@ -190,8 +191,8 @@ PA15             1          1          W1.Q1      W2.Q1
 PA16             1          1          W1.Q2      W2.Q2
 TYPE             0          0          W1.Q7      W2.Q7      ; 1 = ROM
 
-/RAM_CE = NAND(NOT TYPE, /CREGION)   ; 74HC00
-/ROM_CE = NAND(TYPE, /CREGION)       ; 74HC00
+/RAM_CE = NAND(NOT TYPE, /SLOT_EN)   ; 74HC00
+/ROM_CE = NAND(TYPE, /SLOT_EN)       ; 74HC00
 ```
 
 - PA14-PA16 go to both memory chips; CPU A0-A13 go to both directly.
@@ -203,14 +204,14 @@ TYPE             0          0          W1.Q7      W2.Q7      ; 1 = ROM
 
 ### Memory Chip Hookup
 
-| Pin         | AS6C1008 (RAM)                  | SST39SF010A (flash)                     |
-|-------------|---------------------------------|-----------------------------------------|
-| A0-A13      | CPU A0-A13                      | CPU A0-A13                              |
-| A14-A16     | PA14-PA16                       | PA14-PA16                               |
-| Chip enable | `/CE1` = `/RAM_CE`, `CE2` = +5V | `/CE` = `/ROM_CE`                       |
-| `/OE`       | `/MEMOE`                        | `/MEMOE`                                |
-| `/WE`       | `/MEMWE`                        | `/MEMWE` through a write-protect jumper |
-| D0-D7       | Data bus                        | Data bus                                |
+| Pin         | AS6C1008 (RAM)                  | SST39SF010A (flash)                      |
+|-------------|---------------------------------|------------------------------------------|
+| A0-A13      | CPU A0-A13                      | CPU A0-A13                               |
+| A14-A16     | PA14-PA16                       | PA14-PA16                                |
+| Chip enable | `/CE1` = `/RAM_CE`, `CE2` = +5V | `/CE` = `/ROM_CE`                        |
+| `/OE`       | `/MEM_OE`                       | `/MEM_OE`                                |
+| `/WE`       | `/MEM_WE`                       | `/MEM_WE` through a write-protect jumper |
+| D0-D7       | Data bus                        | Data bus                                 |
 
 With the jumper removed, a pull-up holds the flash's `/WE` high.
 
@@ -329,24 +330,24 @@ on a board without one.
 
 ## Parts List
 
-| Part                  | Qty | Type                                 | Job                                           |
-|-----------------------|-----|--------------------------------------|-----------------------------------------------|
-| W65C02S               | 1   | CPU                                  |                                               |
-| AS6C1008-55PCN        | 1   | 128K SRAM                            | Main memory                                   |
-| SST39SF010A-70-4C-PHE | 1   | 128K flash                           | ROM                                           |
-| W65C51N (or R6551)    | 2   | ACIA                                 | Slots 1 and 2                                 |
-| W65C22N               | 1   | VIA                                  | Slot 3                                        |
-| 74HC138               | 1   | 3-to-8 line decoder                  | `/CREGION`                                    |
-| 74HC154               | 2   | 4-to-16 line decoder                 | `/PAGEn` and `/SLOTn`                         |
-| 74HC00                | 1   | Quad 2-input NAND gate               | `/MEMWE`, `/MEMOE`, `/RAM_CE`, `/ROM_CE`      |
-| 74HC32                | 1   | Quad 2-input OR gate                 | Slot 0 write and read enables (2 spare)       |
-| 74HC04                | 1   | Hex inverter                         | `NOT R/W`, `NOT TYPE`, window 2 bit 7 (×2)    |
-| 74HC139               | 1   | Dual 2-to-4 line decoder             | Slot 0 register selects                       |
-| 74HC273               | 2   | Octal D flip-flop with clear         | Window 1 and window 2 registers               |
-| 74HC541               | 3   | Octal buffer, 3-state                | Register readback and bank counts             |
-| 74HC153               | 2   | Dual 4-to-1 data selector            | PA14-PA16 and `TYPE`                          |
-| DS1813-5              | 1   | Reset supervisor                     | Power-on and push-button reset                |
-| Oscillators           | 2   | 1 MHz and 1.8432 MHz                 | CPU clock and ACIA baud clock                 |
+| Part                  | Qty | Type                         | Job                                        |
+|-----------------------|-----|------------------------------|--------------------------------------------|
+| W65C02S               | 1   | CPU                          |                                            |
+| AS6C1008-55PCN        | 1   | 128K SRAM                    | Main memory                                |
+| SST39SF010A-70-4C-PHE | 1   | 128K flash                   | ROM                                        |
+| W65C51N (or R6551)    | 2   | ACIA                         | Slots 1 and 2                              |
+| W65C22N               | 1   | VIA                          | Slot 3                                     |
+| 74HC138               | 1   | 3-to-8 line decoder          | `/SLOT_EN`                                 |
+| 74HC154               | 2   | 4-to-16 line decoder         | `/PAGEn` and `/SLOTn`                      |
+| 74HC00                | 1   | Quad 2-input NAND gate       | `/MEM_WE`, `/MEM_OE`, `/RAM_CE`, `/ROM_CE` |
+| 74HC32                | 1   | Quad 2-input OR gate         | Slot 0 write and read enables (2 spare)    |
+| 74HC04                | 1   | Hex inverter                 | `NOT R/W`, `NOT TYPE`, window 2 bit 7 (×2) |
+| 74HC139               | 1   | Dual 2-to-4 line decoder     | Slot 0 register selects                    |
+| 74HC273               | 2   | Octal D flip-flop with clear | Window 1 and window 2 registers            |
+| 74HC541               | 3   | Octal buffer, 3-state        | Register readback and bank counts          |
+| 74HC153               | 2   | Dual 4-to-1 data selector    | PA14-PA16 and `TYPE`                       |
+| DS1813-5              | 1   | Reset supervisor             | Power-on and push-button reset             |
+| Oscillators           | 2   | 1 MHz and 1.8432 MHz         | CPU clock and ACIA baud clock              |
 
 ## Emulator Differences
 
