@@ -108,15 +108,18 @@ separately.
 | A0-A7           | To card    | Enough for both the register and firmware windows |
 | R/W             | To card    |                                                   |
 | CLK             | To card    | System clock                                      |
-| `/RESET`        | To card    | From the reset supervisor                         |
+| `/RESET`        | To card    | From the 555 reset circuit                        |
 | `/IRQ`          | From card  | Open-drain only; pulled up on the main board      |
 | `/NMI`          | From card  | Open-drain only; pulled up on the main board      |
+| RDY             | Bidir      | Open-drain only; pulled up on the main board      |
 | `/SLOTn`        | To card    | Register window `$C0n0-$C0nF`                     |
 | `/FWn`          | To card    | Firmware page `$Cn00-$CnFF`                       |
 | +5V, GND        |            |                                                   |
 
 A card reads its registers with `/SLOTn` and A0-A3, and its firmware ROM with
-`/FWn` and A0-A7. The devices in slots 1-3 may sit on the main board instead of
+`/FWn` and A0-A7. A slow card can pull RDY low to add wait states. The CPU
+drives RDY low itself while it executes `WAI`, so a card must never drive it
+high. The devices in slots 1-3 may sit on the main board instead of
 on cards; they are wired exactly as a card would be.
 
 ## Memory Banking
@@ -343,13 +346,55 @@ on a board without one.
 |----------------|---------------------------------------------------------------|
 | CPU            | W65C02S                                                       |
 | Clock          | 1 MHz oscillator drives `CLK` (emulator: roughly 1 MHz)       |
+| Clock enable   | Oscillator EN on a 3.3K pull-up; a switch to GND stops `CLK`  |
 | CPU clock pins | PHI2 (pin 37) on `CLK`; PHI1O and PHI2O not connected         |
-| Reset          | DS1813-5 supervisor plus a push button, driving `/RESET`      |
+| Reset          | NE555 power-on timer plus a push button, driving `/RESET`     |
 | `/IRQ`, `/NMI` | 3.3K pull-ups; all sources open-drain                         |
-| RDY, `/SO`, BE | Pulled up or tied to +5V                                      |
+| RDY            | 3.3K pull-up, shared with the slots (not tied to +5V)         |
+| `/SO`, BE      | Tied to +5V                                                   |
 
+The W65C02S drives RDY low during `WAI`, so tying RDY straight to +5V would
+short that output. The pull-up lets the CPU, or a slot card, pull it low.
 
 `/RESET` goes to the CPU, both ACIAs, the VIA, both bank '273s, and every slot.
+
+### Reset Circuit
+
+A 555 in Schmitt-trigger mode, in the style of the Apple II and C64:
+
+```
++5V --+---------------+------------ 555 pin 4 (/RESET), pin 8 (VCC)
+      |               |
+   C1 2.2uF (+ up)   SW1 reset button
+      |               |
+      |              R2 100R
+      |               |
+      +---------------+---+-------- 555 pins 2 (TRIG) and 6 (THRES)
+      |                   |
+   R1 100K            D2 1N4148 (cathode up, anode to GND)
+      |                   |
+GND --+-------------------+-------- 555 pin 1 (GND)
+
+555 pin 5 (CONT) -- 10nF -- GND        555 pin 7 (DISCH) not connected
+555 pin 3 (OUT) --|<-- /RESET          D1 1N4148, cathode to pin 3
+                         |
+                        3.3K to +5V
+```
+
+- At power-on C1 is empty, so pins 2 and 6 start at +5V, above 2/3 VCC, and the
+  output holds `/RESET` low. C1 charges through R1; when pins 2 and 6 fall
+  below 1/3 VCC the output goes high and the CPU starts. That takes about
+  R1 x C1 x ln 3, or 0.25 s.
+- The button empties C1 through R2, which limits the current, and the same
+  delay follows its release. The RC and the 555's hysteresis remove contact
+  bounce.
+- D1 makes the output open-drain: the 555 can only pull `/RESET` low, and the
+  3.3K pull-up takes it high.
+- D2 clamps pins 2 and 6 at power-off, when the charged C1 would otherwise pull
+  them to -5V. It also empties C1, so a quick power cycle still gives a full
+  reset pulse.
+- There is no brownout detection. An MCP130-475 on the same line would add it;
+  both outputs are open-drain, so they can share `/RESET`.
 
 ## Parts List
 
@@ -369,7 +414,7 @@ on a board without one.
 | 74HC273               | 2   | Octal D flip-flop with clear | Window 1 and window 2 registers            |
 | 74HC541               | 2   | Octal buffer, 3-state        | Window register readback                   |
 | 74HC153               | 3   | Dual 4-to-1 data selector    | PA14-PA18 and `ROM/RAM`                    |
-| DS1813-5              | 1   | Reset supervisor             | Power-on and push-button reset             |
+| NE555 (or TLC555)     | 1   | Timer                        | Power-on and push-button reset             |
 | Oscillators           | 2   | 1 MHz and 1.8432 MHz         | CPU clock and ACIA baud clock              |
 
 ## Emulator Differences

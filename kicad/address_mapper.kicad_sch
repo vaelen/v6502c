@@ -8114,7 +8114,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74LS04")
-		(at 114.3 245.11 0)
+		(at 99.06 177.8 0)
 		(unit 7)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8125,7 +8125,7 @@
 		(fields_autoplaced yes)
 		(uuid "04626f00-02db-45a9-8272-fd3ee2836ed5")
 		(property "Reference" "U10"
-			(at 120.65 243.8399 0)
+			(at 105.41 176.5299 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8136,7 +8136,7 @@
 			)
 		)
 		(property "Value" "74LS04"
-			(at 120.65 246.3799 0)
+			(at 105.41 179.0699 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8147,7 +8147,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 114.3 245.11 0)
+			(at 99.06 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8158,7 +8158,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS04"
-			(at 114.3 245.11 0)
+			(at 99.06 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8169,7 +8169,7 @@
 			)
 		)
 		(property "Description" "Hex Inverter"
-			(at 114.3 245.11 0)
+			(at 99.06 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8993,7 +8993,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74LS139")
-		(at 156.21 245.11 0)
+		(at 140.97 177.8 0)
 		(unit 3)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9004,7 +9004,7 @@
 		(fields_autoplaced yes)
 		(uuid "32885655-8e01-4bc6-86f9-7ff0a09d57a5")
 		(property "Reference" "U11"
-			(at 162.56 243.8399 0)
+			(at 147.32 176.5299 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9015,7 +9015,7 @@
 			)
 		)
 		(property "Value" "74LS139"
-			(at 162.56 246.3799 0)
+			(at 147.32 179.0699 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9026,7 +9026,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 156.21 245.11 0)
+			(at 140.97 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9037,7 +9037,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn74ls139a.pdf"
-			(at 156.21 245.11 0)
+			(at 140.97 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9048,7 +9048,7 @@
 			)
 		)
 		(property "Description" "Dual Decoder 1 of 4, Active low outputs"
-			(at 156.21 245.11 0)
+			(at 140.97 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9707,7 +9707,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 177.8 257.81 0)
+		(at 162.56 190.5 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9718,7 +9718,7 @@
 		(fields_autoplaced yes)
 		(uuid "4a5492d8-bbd0-49d7-8725-a71887da0222")
 		(property "Reference" "#PWR026"
-			(at 177.8 264.16 0)
+			(at 162.56 196.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9729,7 +9729,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 177.8 262.89 0)
+			(at 162.56 195.58 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9739,7 +9739,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 177.8 257.81 0)
+			(at 162.56 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9750,7 +9750,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 177.8 257.81 0)
+			(at 162.56 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9761,7 +9761,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 177.8 257.81 0)
+			(at 162.56 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9785,7 +9785,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74LS00")
-		(at 177.8 245.11 0)
+		(at 162.56 177.8 0)
 		(unit 5)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9796,7 +9796,7 @@
 		(fields_autoplaced yes)
 		(uuid "52cc3701-cae2-45c3-b5cd-284a3cf3e7d3")
 		(property "Reference" "U5"
-			(at 184.15 243.8399 0)
+			(at 168.91 176.5299 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9807,7 +9807,7 @@
 			)
 		)
 		(property "Value" "74LS00"
-			(at 184.15 246.3799 0)
+			(at 168.91 179.0699 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9818,7 +9818,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 177.8 245.11 0)
+			(at 162.56 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9829,7 +9829,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74ls00"
-			(at 177.8 245.11 0)
+			(at 162.56 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9840,7 +9840,7 @@
 			)
 		)
 		(property "Description" "quad 2-input NAND gate"
-			(at 177.8 245.11 0)
+			(at 162.56 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10097,7 +10097,7 @@
 	)
 	(symbol
 		(lib_id "power:+5V")
-		(at 135.89 232.41 0)
+		(at 120.65 165.1 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10108,7 +10108,7 @@
 		(fields_autoplaced yes)
 		(uuid "53a8a482-bc4d-4926-8515-9bc06d5078f9")
 		(property "Reference" "#PWR021"
-			(at 135.89 236.22 0)
+			(at 120.65 168.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10119,7 +10119,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 135.89 227.33 0)
+			(at 120.65 160.02 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10129,7 +10129,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 135.89 232.41 0)
+			(at 120.65 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10140,7 +10140,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 135.89 232.41 0)
+			(at 120.65 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10151,7 +10151,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 135.89 232.41 0)
+			(at 120.65 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10175,7 +10175,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 156.21 257.81 0)
+		(at 140.97 190.5 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10186,7 +10186,7 @@
 		(fields_autoplaced yes)
 		(uuid "56043aea-bdc9-4bcc-a092-5b3a25500ce4")
 		(property "Reference" "#PWR025"
-			(at 156.21 264.16 0)
+			(at 140.97 196.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10197,7 +10197,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 156.21 262.89 0)
+			(at 140.97 195.58 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10207,7 +10207,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 156.21 257.81 0)
+			(at 140.97 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10218,7 +10218,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 156.21 257.81 0)
+			(at 140.97 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10229,7 +10229,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 156.21 257.81 0)
+			(at 140.97 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10641,7 +10641,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 135.89 257.81 0)
+		(at 120.65 190.5 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10652,7 +10652,7 @@
 		(fields_autoplaced yes)
 		(uuid "62933d18-6a37-4d4e-9100-db95b5f828cb")
 		(property "Reference" "#PWR024"
-			(at 135.89 264.16 0)
+			(at 120.65 196.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10663,7 +10663,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 135.89 262.89 0)
+			(at 120.65 195.58 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10673,7 +10673,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 135.89 257.81 0)
+			(at 120.65 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10684,7 +10684,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 135.89 257.81 0)
+			(at 120.65 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10695,7 +10695,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 135.89 257.81 0)
+			(at 120.65 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10914,7 +10914,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74LS32")
-		(at 135.89 245.11 0)
+		(at 120.65 177.8 0)
 		(unit 5)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10925,7 +10925,7 @@
 		(fields_autoplaced yes)
 		(uuid "74d79bc8-a8a1-4998-af86-e572e0eff944")
 		(property "Reference" "U8"
-			(at 142.24 243.8399 0)
+			(at 127 176.5299 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10936,7 +10936,7 @@
 			)
 		)
 		(property "Value" "74LS32"
-			(at 142.24 246.3799 0)
+			(at 127 179.0699 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10947,7 +10947,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 135.89 245.11 0)
+			(at 120.65 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10958,7 +10958,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS32"
-			(at 135.89 245.11 0)
+			(at 120.65 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10969,7 +10969,7 @@
 			)
 		)
 		(property "Description" "Quad 2-input OR"
-			(at 135.89 245.11 0)
+			(at 120.65 177.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11111,7 +11111,7 @@
 	)
 	(symbol
 		(lib_id "power:+5V")
-		(at 177.8 232.41 0)
+		(at 162.56 165.1 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11122,7 +11122,7 @@
 		(fields_autoplaced yes)
 		(uuid "78f234c7-3249-4beb-9ade-831b567f3a54")
 		(property "Reference" "#PWR019"
-			(at 177.8 236.22 0)
+			(at 162.56 168.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11133,7 +11133,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 177.8 227.33 0)
+			(at 162.56 160.02 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11143,7 +11143,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 177.8 232.41 0)
+			(at 162.56 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11154,7 +11154,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 177.8 232.41 0)
+			(at 162.56 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11165,7 +11165,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 177.8 232.41 0)
+			(at 162.56 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12986,7 +12986,7 @@
 	)
 	(symbol
 		(lib_id "power:+5V")
-		(at 114.3 232.41 0)
+		(at 99.06 165.1 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -12997,7 +12997,7 @@
 		(fields_autoplaced yes)
 		(uuid "ceb139df-7f41-46e9-b73c-c92f94898047")
 		(property "Reference" "#PWR023"
-			(at 114.3 236.22 0)
+			(at 99.06 168.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13008,7 +13008,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 114.3 227.33 0)
+			(at 99.06 160.02 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13018,7 +13018,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 114.3 232.41 0)
+			(at 99.06 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13029,7 +13029,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 114.3 232.41 0)
+			(at 99.06 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13040,7 +13040,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 114.3 232.41 0)
+			(at 99.06 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13064,7 +13064,7 @@
 	)
 	(symbol
 		(lib_id "power:+5V")
-		(at 156.21 232.41 0)
+		(at 140.97 165.1 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13075,7 +13075,7 @@
 		(fields_autoplaced yes)
 		(uuid "cee4cb29-5c53-401a-85e9-4ac6853ca909")
 		(property "Reference" "#PWR020"
-			(at 156.21 236.22 0)
+			(at 140.97 168.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13086,7 +13086,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 156.21 227.33 0)
+			(at 140.97 160.02 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13096,7 +13096,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 156.21 232.41 0)
+			(at 140.97 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13107,7 +13107,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 156.21 232.41 0)
+			(at 140.97 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13118,7 +13118,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 156.21 232.41 0)
+			(at 140.97 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14673,7 +14673,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 114.3 257.81 0)
+		(at 99.06 190.5 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14684,7 +14684,7 @@
 		(fields_autoplaced yes)
 		(uuid "fe7a64c1-2135-46e7-b6d8-41a0a583ef6d")
 		(property "Reference" "#PWR022"
-			(at 114.3 264.16 0)
+			(at 99.06 196.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14695,7 +14695,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 114.3 262.89 0)
+			(at 99.06 195.58 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14705,7 +14705,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 114.3 257.81 0)
+			(at 99.06 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14716,7 +14716,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 114.3 257.81 0)
+			(at 99.06 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14727,7 +14727,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 114.3 257.81 0)
+			(at 99.06 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

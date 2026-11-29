@@ -416,7 +416,7 @@
         "uuid": "8f1c8a49-e97a-4266-bbf6-48440f9f8764"
       }
     ],
-    "used_designators": "R1,JP1,RN1,SW1,#PWR1-65,U1-19",
+    "used_designators": "D1-2,C1-2,R1-5,JP1,RN1,SW1-3,Y1,#PWR1-78,U1-19",
     "variants": []
   },
   "sheets": [
@@ -431,6 +431,10 @@
     [
       "f163a7e0-e208-4725-8f19-208717123d1e",
       "Slot Selector"
+    ],
+    [
+      "646c5a00-3cf9-42b6-a66c-2b62f14d87c9",
+      "Serial Port"
     ]
   ],
   "text_variables": {},
