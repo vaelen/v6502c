@@ -57,8 +57,8 @@ static void vmachine_remap(vmachine_t *machine) {
   unsigned long offset;
 
   /* Fixed RAM lives in the top two physical blocks */
-  machine->map[0] = machine->ram + 6 * VMACHINE_BANK_SIZE;
-  machine->map[1] = machine->ram + 7 * VMACHINE_BANK_SIZE;
+  machine->map[0] = machine->ram + (VMACHINE_BANKS - 2) * VMACHINE_BANK_SIZE;
+  machine->map[1] = machine->ram + (VMACHINE_BANKS - 1) * VMACHINE_BANK_SIZE;
   machine->map_rom[0] = FALSE;
   machine->map_rom[1] = FALSE;
 
@@ -159,14 +159,12 @@ static bool is_slot_space(address a) {
   return a >= 0xC000 && a <= 0xCFFF;
 }
 
-/* Slot 0 bank control registers: $C000-$C00F. */
+/* System registers (bank control): $C000-$C00F. */
 static byte bank_read(vmachine_t *machine, byte reg) {
   switch (reg) {
   case 0x00:
   case 0x01:
     return machine->bank[reg];
-  case 0x02:
-    return (byte)((VMACHINE_ROM_BANKS << 4) | VMACHINE_RAM_BANKS);
   default:
     return 0xFF;
   }
@@ -177,12 +175,12 @@ static void bank_write(vmachine_t *machine, byte reg, byte b) {
     machine->bank[reg] = b;
     vmachine_remap(machine);
   }
-  /* $C002 is read-only; $C003-$C00F are reserved */
+  /* $C002-$C00F are reserved */
 }
 
 byte machine_read(vmachine_t *machine, address a) {
   if (is_slot_space(a)) {
-    /* Slot 0, bank control: $C000-$C00F */
+    /* System registers, bank control: $C000-$C00F */
     if ((a & 0xFFF0) == 0xC000) {
       return bank_read(machine, (byte)(a & 0x0F));
     }
@@ -213,7 +211,7 @@ byte machine_read(vmachine_t *machine, address a) {
 
 void machine_write(vmachine_t *machine, address a, byte b) {
   if (is_slot_space(a)) {
-    /* Slot 0, bank control: $C000-$C00F */
+    /* System registers, bank control: $C000-$C00F */
     if ((a & 0xFFF0) == 0xC000) {
       bank_write(machine, (byte)(a & 0x0F), b);
     }

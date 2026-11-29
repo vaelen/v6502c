@@ -187,7 +187,7 @@ void print_help(void) {
   puts("Data Import / Export:");
   puts("  LOAD <FILENAME>           - Load Wozmon formatted data.");
   puts("  SAVE 1000.10F0 <FILENAME> - Save data in Wozmon format.");
-  puts("  SAVEROM <FILENAME>        - Save the 128K flash as a raw binary.");
+  puts("  SAVEROM <FILENAME>        - Save the 512K flash as a raw binary.");
   puts("  PROTECT 0200.02FF         - Protect RAM range from writes.");
   puts("  UNPROTECT 0200.02FF       - Unprotect RAM range for writes.");
 }

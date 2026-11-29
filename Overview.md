@@ -83,7 +83,7 @@ about 60 lines. Everything above it is optional:
 
 - `devices.c` implements peripherals as plain structs with `read`/`write`
   functions taking a register offset, so a host can map them anywhere.
-- `vmachine.c` is the reference machine: 128K of RAM and 128K of ROM mapped
+- `vmachine.c` is the reference machine: 512K of RAM and 512K of ROM mapped
   through two bank windows, slot decoding for the devices, and a
   write-protection list.
 - `monitor.c` is a Wozmon-compatible command interpreter that reads either from
@@ -106,26 +106,26 @@ The vMachine memory map is Apple II-inspired:
 | `$C100-$CFFF` | Slot firmware: one 256-byte ROM page per slot   |
 | `$D000-$FFFF` | Window 2: RAM or ROM bank set by `$C001`        |
 
-Physical memory is 128K of RAM (32K fixed plus six 16K banks) and 128K of ROM
-(eight 16K banks). At reset, window 1 shows RAM bank 0 and window 2 shows ROM
-bank 0, which holds BASIC at `$D000-$F7FF`, the extension ROM (line editor,
+Physical memory is 512K of RAM (32K fixed plus thirty 16K banks) and 512K of ROM
+(thirty-two 16K banks). At reset, window 1 shows RAM bank 0 and window 2 shows
+ROM bank 0, which holds BASIC at `$D000-$F7FF`, the extension ROM (line editor,
 ACIA and file glue) at `$F800-$FFF9`, and the vectors at `$FFFA-$FFFF`. BASIC
 uses all 47K from `$0400` to `$BFFF`.
 
-The ROM is an emulated SST39SF010A flash chip that software can program and
+The ROM is an emulated SST39SF040 flash chip that software can program and
 erase; other writes to it are ignored. Its initial contents come from the image
 given on the command line: up to 12K at `$D000` of ROM bank 0, or a whole-chip
-image of up to 128K. See `Hardware.md` for
+image of up to 512K. See `Hardware.md` for
 the bank registers and the hardware design this follows.
 
 ### Expansion Slots
 
-`$C000-$CFFF` is divided into sixteen expansion slots, modeled on the Apple II
-slot design:
+`$C000-$CFFF` holds the system registers and fifteen expansion slots, modeled on
+the Apple II slot design:
 
 | Slot  | Registers     | Firmware      | Device                    |
 |-------|---------------|---------------|---------------------------|
-| 0     | `$C000-$C00F` | (none)        | Bank control              |
+| —     | `$C000-$C00F` | (none)        | System registers (banks)  |
 | 1     | `$C010-$C01F` | `$C100-$C1FF` | 6551 ACIA, console        |
 | 2     | `$C020-$C02F` | `$C200-$C2FF` | 6551 ACIA, not connected  |
 | 3     | `$C030-$C03F` | `$C300-$C3FF` | 6522 VIA                  |
@@ -133,8 +133,8 @@ slot design:
 | 5-F   | `$C050-$C0FF` | `$C500-$CFFF` | Empty                     |
 
 A device in slot *n* owns the register window `$C0n0-$C0nF` and may optionally
-supply firmware in `$Cn00-$CnFF`. Slot 0 has no firmware page, because its page
-would be the I/O page itself.
+supply firmware in `$Cn00-$CnFF`. The system registers at `$C000-$C00F` have no
+firmware page, because that page would be the I/O page itself.
 
 Slot assignments are fixed: vmachine places its built-in devices in slots 1-4
 and does not probe for devices. Any empty slot is available for a custom device.
@@ -235,7 +235,7 @@ The same interpreter reads script files, which is how `config/basic`,
 - IRQ, NMI, and BRK servicing
 - ACIA, VIA, and file I/O device emulation
 - Banked RAM and flash ROM with two 16K windows
-- SST39SF010A flash commands: byte program, sector and chip erase, software ID
+- SST39SF040 flash commands: byte program, sector and chip erase, software ID
 - Write-protected memory ranges
 - Wozmon-compatible monitor with scripting
 - Static and shared library builds

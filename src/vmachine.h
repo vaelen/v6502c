@@ -38,29 +38,29 @@
 #include <addrlist.h>
 #include <devices.h>
 
-/* Physical memory: 128K RAM and 128K ROM, in 16K banks. See Hardware.md. */
+/* Physical memory: 512K RAM and 512K ROM, 32 16K banks each. The top two RAM
+ * banks are the fixed RAM at $0000-$7FFF. See Hardware.md. */
 #define VMACHINE_BANK_SIZE        0x4000L
-#define VMACHINE_RAM_SIZE         0x20000L
-#define VMACHINE_ROM_SIZE         0x20000L
-#define VMACHINE_RAM_BANKS        6
-#define VMACHINE_ROM_BANKS        8
+#define VMACHINE_BANKS            32
+#define VMACHINE_RAM_SIZE         0x80000L
+#define VMACHINE_ROM_SIZE         0x80000L
 
 /* Window register format ($C000 = window 1, $C001 = window 2) */
 #define VMACHINE_BANK_ROM         0x80   /* bit 7: 1 = ROM, 0 = RAM */
-#define VMACHINE_BANK_NUM         0x07   /* bits 2-0: bank number */
+#define VMACHINE_BANK_NUM         0x1F   /* bits 4-0: bank number */
 #define VMACHINE_W1_DEFAULT       0x00   /* RAM bank 0 */
 #define VMACHINE_W2_DEFAULT       0x80   /* ROM bank 0 */
 
 /* A ROM image of up to 12K covers $D000-$FFFF of ROM bank 0. A larger image
- * is a whole-chip image (up to 128K) loaded at flash offset 0. */
+ * is a whole-chip image (up to 512K) loaded at flash offset 0. */
 #define VMACHINE_ROM_START        0xD000
 #define VMACHINE_ROM_IMAGE_SIZE   0x3000
 #define VMACHINE_ROM_IMAGE_OFFSET 0x1000L
 
-/* SST39SF010A command emulation. Busy times are in instructions (tick fires
+/* SST39SF040 command emulation. Busy times are in instructions (tick fires
  * once per instruction): about 1 MHz at ~3.5 cycles per instruction. */
 #define VMACHINE_FLASH_MFR_ID     0xBF
-#define VMACHINE_FLASH_DEV_ID     0xB5
+#define VMACHINE_FLASH_DEV_ID     0xB7
 #define VMACHINE_FLASH_SECTOR     0x1000L
 #define VMACHINE_FLASH_PROG_TICKS  4L      /* ~14 us */
 #define VMACHINE_FLASH_SECT_TICKS  5000L   /* ~18 ms */

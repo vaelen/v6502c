@@ -83,9 +83,9 @@ static void test_fixed_ram_rw(void) {
     check("fixed ram read/write",
           machine_read(&m, 0x0000) == 0x11 &&
           machine_read(&m, 0x7FFF) == 0x22 &&
-          m.ram[0x18000L] == 0x11 &&
-          m.ram[0x1FFFFL] == 0x22,
-          "fixed RAM not in physical blocks 6-7");
+          m.ram[0x78000L] == 0x11 &&
+          m.ram[0x7FFFFL] == 0x22,
+          "fixed RAM not in physical blocks 30-31");
     cleanup_vmachine(&m);
 }
 
@@ -167,7 +167,7 @@ static void test_chip_image(void) {
         chip[i] = (byte)(i * 3 + 5);
     }
     setup(&m, chip, sizeof(chip));
-    ok = m.rom[0] == chip[0] && m.rom[0x1FFFFL] == chip[0x1FFFFL] &&
+    ok = m.rom[0] == chip[0] && m.rom[0x7FFFFL] == chip[0x7FFFFL] &&
          machine_read(&m, 0xD000) == chip[0x1000];
     cleanup_vmachine(&m);
     setup(&m, chip, 0x4000); /* over 12K: still a chip image at offset 0 */
@@ -280,10 +280,11 @@ static void test_flash_software_id(void) {
     unlock(&m);
     machine_write(&m, 0x9555, 0x90);
     machine_write(&m, 0xC000, 0x80);
-    ok = machine_read(&m, 0x8000) == 0xBF && machine_read(&m, 0x8001) == 0xB5;
+    ok = machine_read(&m, 0x8000) == 0xBF && machine_read(&m, 0x8001) == 0xB7;
     machine_write(&m, 0x8000, 0xF0);
     ok = ok && machine_read(&m, 0xD000) == image[0];
-    check("flash software id", ok, "expected $BF $B5, then array data after $F0");
+    check("flash software id", ok,
+          "expected $BF $B7, then array data after $F0");
     cleanup_vmachine(&m);
 }
 
@@ -308,8 +309,8 @@ static void test_bank_register_defaults(void) {
     check("bank register defaults",
           machine_read(&m, 0xC000) == 0x00 &&
           machine_read(&m, 0xC001) == 0x80 &&
-          machine_read(&m, 0xC002) == 0x86,
-          "expected $00 $80 $86");
+          machine_read(&m, 0xC002) == 0xFF,
+          "expected $00 $80, and no bank count at $C002");
     cleanup_vmachine(&m);
 }
 
@@ -361,14 +362,27 @@ static void test_window_aliasing(void) {
     cleanup_vmachine(&m);
 }
 
-static void test_ram_bank6_aliases_fixed(void) {
+static void test_ram_bank30_aliases_fixed(void) {
     vmachine_t m;
     setup(&m, image, sizeof(image));
-    machine_write(&m, 0xC000, 0x06);
+    machine_write(&m, 0xC000, 0x1E);
     machine_write(&m, 0x8000, 0x99);
-    check("ram bank 6 aliases fixed ram",
+    check("ram bank 30 aliases fixed ram",
           machine_read(&m, 0x0000) == 0x99,
-          "RAM bank 6 is not fixed block 6");
+          "RAM bank 30 is not fixed block 30");
+    cleanup_vmachine(&m);
+}
+
+static void test_rom_bank31(void) {
+    vmachine_t m;
+    int ok;
+    setup(&m, image, sizeof(image));
+    m.rom[31 * 0x4000L] = 0x5A;
+    machine_write(&m, 0xC000, 0x9F);
+    ok = machine_read(&m, 0x8000) == 0x5A;
+    machine_write(&m, 0xC000, 0xFF); /* reserved bits 6-5 ignored */
+    ok = ok && machine_read(&m, 0x8000) == 0x5A;
+    check("rom bank 31", ok, "$9F/$FF did not select ROM bank 31");
     cleanup_vmachine(&m);
 }
 
@@ -376,8 +390,8 @@ static void test_register_full_byte(void) {
     vmachine_t m;
     int ok;
     setup(&m, image, sizeof(image));
-    machine_write(&m, 0xC000, 0x0B);
-    ok = machine_read(&m, 0xC000) == 0x0B;
+    machine_write(&m, 0xC000, 0x63);
+    ok = machine_read(&m, 0xC000) == 0x63;
     machine_write(&m, 0x8000, 0x42);
     check("register stores full byte",
           ok && m.ram[3 * 0x4000L] == 0x42,
@@ -385,22 +399,12 @@ static void test_register_full_byte(void) {
     cleanup_vmachine(&m);
 }
 
-static void test_counts_read_only(void) {
+static void test_sys_reg_reserved(void) {
     vmachine_t m;
     setup(&m, image, sizeof(image));
-    machine_write(&m, 0xC002, 0x00);
-    check("bank counts read-only",
-          machine_read(&m, 0xC002) == 0x86,
-          "bank count register changed");
-    cleanup_vmachine(&m);
-}
-
-static void test_slot0_reserved(void) {
-    vmachine_t m;
-    setup(&m, image, sizeof(image));
-    check("slot 0 reserved registers",
+    check("reserved system registers",
           machine_read(&m, 0xC003) == 0xFF && machine_read(&m, 0xC00F) == 0xFF,
-          "reserved slot 0 registers not $FF");
+          "reserved system registers not $FF");
     cleanup_vmachine(&m);
 }
 
@@ -444,10 +448,10 @@ int main(void) {
     test_window1_rom_bank();
     test_window2_ram_bank();
     test_window_aliasing();
-    test_ram_bank6_aliases_fixed();
+    test_ram_bank30_aliases_fixed();
+    test_rom_bank31();
     test_register_full_byte();
-    test_counts_read_only();
-    test_slot0_reserved();
+    test_sys_reg_reserved();
     test_vmachine_reset_restores();
 
     printf("\n--- Flash Tests ---\n");

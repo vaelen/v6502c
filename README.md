@@ -142,7 +142,7 @@ Memory Access (Wozmon Compatible)
 Data Import / Export:
   LOAD <FILENAME>           - Load Wozmon formatted data.
   SAVE 1000.10F0 <FILENAME> - Save data in Wozmon format.
-  SAVEROM <FILENAME>        - Save the 128K flash as a raw binary.
+  SAVEROM <FILENAME>        - Save the 512K flash as a raw binary.
   PROTECT 0200.02FF         - Protect RAM range from writes.
   UNPROTECT 0200.02FF       - Unprotect RAM range for writes.
 ```
@@ -173,14 +173,14 @@ At reset, window 1 shows RAM bank 0 and window 2 shows ROM bank 0:
 | `$FFFC-$FFFD` | RESET vector                                    |
 | `$FFFE-$FFFF` | IRQ/BRK vector                                  |
 
-Physical memory is 128K of RAM (32K fixed plus six 16K banks) and 128K of ROM
-(eight 16K banks). The ROM is an emulated SST39SF010A flash chip: software can
-program and erase it with the chip's command sequences (see `Hardware.md`), and
-other writes are ignored. The first argument supplies its initial contents: a
-`.woz` file or a raw binary of 12K or less fills `$D000-$FFFF` of ROM bank 0,
-and a larger raw binary is a whole-chip image of up to 128K. `SAVEROM <file>`
-saves the flash as a 128K image to load next time. `PROTECT` and `UNPROTECT`
-are a debugging aid for RAM.
+Physical memory is 512K of RAM (32K fixed plus thirty 16K banks) and 512K of ROM
+(thirty-two 16K banks). The ROM is an emulated SST39SF040 flash chip: software
+can program and erase it with the chip's command sequences (see `Hardware.md`),
+and other writes are ignored. The first argument supplies its initial contents:
+a `.woz` file or a raw binary of 12K or less fills `$D000-$FFFF` of ROM bank 0,
+and a larger raw binary is a whole-chip image of up to 512K. `SAVEROM <file>`
+saves the flash as a 512K image to load next time. `PROTECT` and `UNPROTECT` are
+a debugging aid for RAM.
 
 ### Bank Registers
 
@@ -188,22 +188,21 @@ are a debugging aid for RAM.
 |---------------|-----|--------------------------------------------|---------------|
 | `$C000`       | R/W | Window 1 bank (`$8000-$BFFF`)              | `$00` (RAM 0) |
 | `$C001`       | R/W | Window 2 bank (`$C000-$FFFF`)              | `$80` (ROM 0) |
-| `$C002`       | R   | Bank counts: ROM high nibble, RAM low      | `$86`         |
 
-In a window register, bit 7 selects ROM (1) or RAM (0) and bits 2-0 select the
+In a window register, bit 7 selects ROM (1) or RAM (0) and bits 4-0 select the
 bank. Window 2's bottom 4K is hidden behind the slot space. `Hardware.md`
 describes the hardware this follows, including the rules for switching window 2
 safely.
 
 ### Expansion Slots
 
-`$C000-$CFFF` is divided into sixteen expansion slots, modeled on the Apple II
-slot design. A device in slot *n* owns the register window `$C0n0-$C0nF` and may
-optionally supply firmware in `$Cn00-$CnFF`:
+`$C000-$CFFF` holds the system registers and fifteen expansion slots, modeled on
+the Apple II slot design. A device in slot *n* owns the register window
+`$C0n0-$C0nF` and may optionally supply firmware in `$Cn00-$CnFF`:
 
 | Slot  | Registers     | Firmware      | Device                    |
 |-------|---------------|---------------|---------------------------|
-| 0     | `$C000-$C00F` | (none)        | Bank control              |
+| —     | `$C000-$C00F` | (none)        | System registers (banks)  |
 | 1     | `$C010-$C01F` | `$C100-$C1FF` | 6551 ACIA, console        |
 | 2     | `$C020-$C02F` | `$C200-$C2FF` | 6551 ACIA, not connected  |
 | 3     | `$C030-$C03F` | `$C300-$C3FF` | 6522 VIA                  |

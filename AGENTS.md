@@ -28,8 +28,8 @@ converted with `./bin/bin2woz D000 msbasic/tmp/v6502c.bin > rom/basic.woz`.
 
 The first argument is always a ROM file. A Wozmon file, or a raw binary of 12K
 or less, loads at `$D000` of ROM bank 0; a larger raw binary is a whole flash
-chip image (up to 128K) loaded at flash offset 0. `SAVEROM <file>` in the
-monitor writes the flash back out as a 128K image.
+chip image (up to 512K) loaded at flash offset 0. `SAVEROM <file>` in the
+monitor writes the flash back out as a 512K image.
 Remaining arguments are monitor script files — plain text files of monitor
 commands, run before the interactive REPL starts. See `config/`.
 
@@ -82,7 +82,7 @@ switches between `CPU_6502` and `CPU_65C02` BCD flag behavior (65C02 default).
 
 ### vmachine Memory Map
 
-Physical memory is 128K RAM plus 128K ROM in 16K banks. `Hardware.md` is the
+Physical memory is 512K RAM plus 512K ROM in 16K banks. `Hardware.md` is the
 full design; the emulator follows it.
 
 | Range         | Contents                                                     |
@@ -100,25 +100,25 @@ Slots (Apple II-style; slot *n* = registers `$C0n0` + firmware `$Cn00`):
 
 | Slot | Device                                                  |
 |------|---------------------------------------------------------|
-| 0    | Bank control: `$C000`/`$C001` windows, `$C002` counts   |
+| —    | System registers (`$C000-$C00F`): `$C000`/`$C001` banks |
 | 1    | ACIA #1 — console (decodes `$C010-$C013`)               |
 | 2    | ACIA #2 — present but disconnected (`$C020-$C023`)      |
 | 3    | VIA — ports, two timers, IRQ (`$C030-$C03F`)            |
 | 4    | File I/O device — BASIC `LOAD`/`SAVE` (`$C040-$C04F`)   |
 | 5-F  | Empty; available for custom devices                     |
 
-Window register format: bit 7 = ROM, bits 2-0 = bank. `$C002` reads `$86`
-(8 ROM banks, 6 RAM banks). Slot assignments are hardcoded in
+Window register format: bit 7 = ROM, bits 4-0 = bank (32 of each). There is
+no bank count register. Slot assignments are hardcoded in
 `machine_read`/`machine_write`; there is no probing. No built-in device
 supplies firmware.
 
 ## Gotchas
 
 - **Memory goes through a bank map.** `vmachine_t` has `ram` and `rom` arrays
-  (128K each, heap-allocated) and `map[4]`/`map_rom[4]`, one entry per 16K CPU
+  (512K each, heap-allocated) and `map[4]`/`map_rom[4]`, one entry per 16K CPU
   region, rebuilt by writes to `$C000`/`$C001`. Fixed RAM `$0000-$7FFF` is
-  physical RAM blocks 6-7, so RAM banks 6 and 7 alias it.
-- **ROM is an emulated SST39SF010A.** A write to a window showing ROM is one bus
+  physical RAM blocks 30-31, so RAM banks 30 and 31 alias it.
+- **ROM is an emulated SST39SF040.** A write to a window showing ROM is one bus
   cycle of a flash command (unlock, program, erase, software ID); a stray write
   does nothing. Blank flash reads `$FF`. During a program or erase, flash reads
   return DQ6-toggle status for a set number of instructions (`machine_tick`
