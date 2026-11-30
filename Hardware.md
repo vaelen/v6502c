@@ -162,31 +162,38 @@ carries the buffered system bus plus `/SLOT_EN`; the backplane builds the slot
 selects itself. A right-angle header that plugs the backplane straight in is
 better than a ribbon cable. If a cable is used, keep it under about 15 cm.
 
-| Pin | Signal   | Pin | Signal     |
-|-----|----------|-----|------------|
-| 1   | +5V      | 2   | +5V        |
-| 3   | GND      | 4   | GND        |
-| 5   | D0       | 6   | D1         |
-| 7   | D2       | 8   | D3         |
-| 9   | D4       | 10  | D5         |
-| 11  | D6       | 12  | D7         |
-| 13  | GND      | 14  | CLK        |
-| 15  | GND      | 16  | R/W        |
-| 17  | A0       | 18  | A1         |
-| 19  | A2       | 20  | A3         |
-| 21  | A4       | 22  | A5         |
-| 23  | A6       | 24  | A7         |
-| 25  | A8       | 26  | A9         |
-| 27  | A10      | 28  | A11        |
-| 29  | A12      | 30  | A13        |
-| 31  | A14      | 32  | A15        |
-| 33  | GND      | 34  | `/SLOT_EN` |
-| 35  | `/RESET` | 36  | `/IRQ`     |
-| 37  | `/NMI`   | 38  | RDY        |
-| 39  | GND      | 40  | +5V        |
+| Pin | Signal        | Pin | Signal        |
+|-----|---------------|-----|---------------|
+| 1   | +5V           | 2   | +5V           |
+| 3   | D0            | 4   | D1            |
+| 5   | D2            | 6   | D3            |
+| 7   | D4            | 8   | D5            |
+| 9   | D6            | 10  | D7            |
+| 11  | R/W           | 12  | `/SLOT_EN`    |
+| 13  | GND           | 14  | CLK           |
+| 15  | GND           | 16  | A0            |
+| 17  | A1            | 18  | A2            |
+| 19  | A3            | 20  | A4            |
+| 21  | A5            | 22  | A6            |
+| 23  | A7            | 24  | A8            |
+| 25  | A9            | 26  | GND           |
+| 27  | Reserved (NC) | 28  | GND           |
+| 29  | A10           | 30  | A11           |
+| 31  | A12           | 32  | A13           |
+| 33  | A14           | 34  | A15           |
+| 35  | `/RESET`      | 36  | `/IRQ`        |
+| 37  | `/NMI`        | 38  | RDY           |
+| 39  | +5V           | 40  | +5V           |
 
-On a ribbon cable the conductors run in pin order, so CLK (pin 14) has a ground
-conductor on each side.
+Pins are numbered odd/even, as on an IDC header: odd pins in one row, even pins
+in the other, and conductor *n* of a ribbon cable on pin *n*. So CLK (pin 14)
+has a ground conductor on each side.
+
+The pinout is safe if the connector is plugged in rotated 180°, which maps pin
+*n* to pin 41-*n*. Every power pin lands on a pin of the same kind (+5V on 1, 2,
+39 and 40; GND on 13 and 28, 15 and 26), so a reversed cable cannot short +5V
+to GND. CLK lands on the unconnected pin 27. Use a shrouded, keyed box header
+and a polarized IDC socket anyway, so a reversed plug can't be inserted at all.
 
 ### Bus Buffers
 
@@ -226,10 +233,10 @@ The backplane is a separate board with the slot connectors. Besides the slot
 decode above, it has:
 
 - The two '154s, fed from the connector's A4-A11 and `/SLOT_EN`.
-- A 10K bussed resistor network pulling D0-D7 up, so a read from an empty slot
-  returns `$FF`, matching the emulator.
+- 10K pull-up resistors on D0-D7, so a read from an empty slot returns `$FF`,
+  matching the emulator.
 - A separate +5V input (barrel jack or screw terminal), its ground tied to the
-  connector's, for cards that draw more than the connector's three +5V pins
+  connector's, for cards that draw more than the connector's four +5V pins
   can carry.
 - The slot connectors, each carrying the signals listed above. Every slot gets
   the same bus; only `/SLOTn` and `/FWn` differ.
@@ -258,7 +265,8 @@ and 30 usable RAM banks.
 |---------------|-----|-------------------------------|---------------|
 | `$C000`       | R/W | Window 1 bank (`$8000-$BFFF`) | `$00` (RAM 0) |
 | `$C001`       | R/W | Window 2 bank (`$C000-$FFFF`) | `$80` (ROM 0) |
-| `$C002-$C00F` | —   | Reserved                      |               |
+| `$C002`       | W   | POST code (LEDs)              | `$00` (off)   |
+| `$C003-$C00F` | —   | Reserved                      |               |
 
 Both window registers use the same format:
 
@@ -284,6 +292,7 @@ existing software.
 '139 write half:  /G = OR(/MEM_WE, /SYS_REG) B,A = A1,A0
                   Y0 = /WIN1_WE  -> window 1 '273 CP
                   Y1 = /WIN2_WE  -> window 2 '273 CP
+                  Y2 = /POST_WE  -> POST '273 CP
 '139 read half:   /G = OR(/MEM_OE, /SYS_REG) B,A = A1,A0
                   Y0 = /WIN1_OE  -> window 1 '541 /OE1
                   Y1 = /WIN2_OE  -> window 2 '541 /OE1
@@ -293,7 +302,8 @@ existing software.
   while its strobe is low. `/WIN1_WE` or `/WIN2_WE` goes low while `CLK` is
   high during a write to that register and rises as `CLK` falls, which is when
   the 65C02's write data is valid.
-- Both '273s have `/CLR` on `/RESET`.
+- All three '273s (both windows and the POST register) have `/CLR` on
+  `/RESET`.
 - Window 2 stores bit 7 inverted: an inverter sits between D7 and its '273 D7
   input, and another between its Q7 output and the readback '541. Software sees
   bit 7 = 1 for ROM, but a cleared register means ROM, so reset selects ROM
@@ -458,7 +468,7 @@ on a board without one.
 |----------------|--------------------------------------------------------------|
 | CPU            | W65C02S                                                      |
 | Clock          | 1 MHz oscillator drives `CLK` (emulator: roughly 1 MHz)      |
-| Clock enable   | Oscillator EN on a 3.3K pull-up; a switch to GND stops `CLK` |
+| Clock enable   | Oscillator EN on a 10K pull-up; a switch to GND stops `CLK`  |
 | CPU clock pins | PHI2 (pin 37) on `CLK`; PHI1O and PHI2O not connected        |
 | Reset          | NE555 power-on timer plus a push button, driving `/RESET`    |
 | `/IRQ`, `/NMI` | 3.3K pull-ups; all sources open-drain                        |
@@ -477,13 +487,13 @@ A 555 in Schmitt-trigger mode, in the style of the Apple II and C64:
 ```
 +5V --+---------------+------------ 555 pin 4 (/RESET), pin 8 (VCC)
       |               |
-   C1 2.2uF (+ up)   SW1 reset button
+   C1 2.2uF (+ up)   SW2 reset button
       |               |
-      |              R2 100R
+      |              R3 100R
       |               |
       +---------------+---+-------- 555 pins 2 (TRIG) and 6 (THRES)
       |                   |
-   R1 100K            D2 1N4148 (cathode up, anode to GND)
+   R4 100K            D2 1N4148 (cathode up, anode to GND)
       |                   |
 GND --+-------------------+-------- 555 pin 1 (GND)
 
@@ -494,10 +504,10 @@ GND --+-------------------+-------- 555 pin 1 (GND)
 ```
 
 - At power-on C1 is empty, so pins 2 and 6 start at +5V, above 2/3 VCC, and the
-  output holds `/RESET` low. C1 charges through R1; when pins 2 and 6 fall
+  output holds `/RESET` low. C1 charges through R4; when pins 2 and 6 fall
   below 1/3 VCC the output goes high and the CPU starts. That takes about
-  R1 x C1 x ln 3, or 0.25 s.
-- The button empties C1 through R2, which limits the current, and the same
+  R4 x C1 x ln 3, or 0.25 s.
+- The button empties C1 through R3, which limits the current, and the same
   delay follows its release. The RC and the 555's hysteresis remove contact
   bounce.
 - D1 makes the output open-drain: the 555 can only pull `/RESET` low, and the
@@ -507,6 +517,77 @@ GND --+-------------------+-------- 555 pin 1 (GND)
   reset pulse.
 - There is no brownout detection. An MCP130-475 on the same line would add it;
   both outputs are open-drain, so they can share `/RESET`.
+
+## Indicators
+
+| LED      | Wiring                                    | Lit when                            |
+|----------|-------------------------------------------|-------------------------------------|
+| Power    | +5V -> resistor -> LED -> GND             | +5V is present                      |
+| Reset    | +5V -> resistor -> LED -> `/RESET`        | `/RESET` is held low                |
+| POST 0-7 | POST '273 Q0-Q7 -> resistor -> LED -> GND | That bit of the last POST code is 1 |
+
+- The reset LED needs no logic. While the CPU runs, both of its ends sit at
+  +5V and it is dark; while the 555 or the button holds `/RESET` low, its
+  current flows into the 555's output. It shows that power-on reset happened
+  and was released.
+- The POST register is a 74HC273 at `$C002`, write-only. Its clock is the
+  '139 write half's Y2, and `/CLR` is on `/RESET`, so every POST LED goes dark
+  at reset. Firmware writes a code at each stage of startup; if it hangs, the
+  LEDs show the last stage it reached. The codes are up to the firmware.
+- A read from `$C002` returns whatever is left on the data bus. The '139
+  decodes only A1-A0, so the register also answers at `$C006`, `$C00A` and
+  `$C00E`; software uses `$C002`.
+- Use high-efficiency LEDs at about 2 mA, around 1.5K for red or green. Eight
+  '273 outputs at that current stay well inside the 74HC package limit.
+- A two-digit hex POST display would need hex-to-7-segment decoders, which are
+  all obsolete, or a microcontroller. The expansion bus carries everything
+  such a display needs, so it can be a card that latches writes to `$C002`
+  alongside the LEDs.
+
+## Power Supply
+
+The main board runs from a 9V or 12V wall adapter through a 5V regulator.
+
+```
+jack center (+) --|>|--+---- IN   regulator   OUT ----+---- +5V
+                1N5817 |            GND               |
+                     22µF +          |              22µF +
+                       |             |                |
+jack sleeve (-) -------+-------------+----------------+---- GND
+```
+
+- The jack is a 5.5/2.1 mm barrel, center positive, the most common kind.
+- The 1N5817 blocks a reversed (center-negative) adapter. It drops about 0.3V,
+  which adds to the regulator's minimum input.
+- The regulator footprint is a vertical TO-220 (pin 1 IN, pin 2 GND, pin 3
+  OUT), which takes any of the regulators below.
+- The board draws well under 300 mA without cards, so any of them is enough.
+
+| Regulator                   | Input | Output   | Notes                                                 |
+|-----------------------------|-------|----------|-------------------------------------------------------|
+| LM7805 / L7805CV            | 7-35V | 5V, 1.5A | Linear; burns (Vin - 5V) x I as heat; heatsink at 12V |
+| Recom R-78E5.0-1.0          | 8-28V | 5V, 1A   | Switching, about 93% efficient; no heatsink           |
+| Murata OKI-78SR-5/1.5-W36-C | 7-36V | 5V, 1.5A | Switching, about 90% efficient; no heatsink           |
+
+The two switching modules are drop-in replacements for the 7805. Their bodies
+are deeper than a TO-220, so leave about 5 mm clear in front of the
+regulator, and room for a clip-on heatsink if a 7805 runs from 12V.
+
+One 22µF polymer capacitor (Würth 870055673002, 35V, 6.3 mm, 2.5 mm pitch) on
+each side meets all three regulators' requirements:
+
+- The 7805 needs 0.33µF in and 0.1µF out.
+- The Recom recommends 10µF in and 22µF out, and allows at most 220µF of load
+  capacitance. That limit counts every capacitor on +5V, the bypass capacitors
+  and the backplane included.
+- The Murata wants a low-ESR 10-22µF capacitor at its input, rated at twice
+  the input voltage, and needs nothing at its output.
+
+A polymer capacitor's resistance also damps the ringing an all-ceramic input
+gets when the adapter is plugged in live.
+
+The backplane has its own +5V input for cards that need more current; see
+[Backplane](#backplane).
 
 ## Parts List
 
@@ -521,20 +602,27 @@ GND --+-------------------+-------- 555 pin 1 (GND)
 | 74HC32               | 1   | Quad 2-input OR gate         | System register enables, data buffer `DIR`  |
 | 74HC04               | 1   | Hex inverter                 | `NOT R/W`, `RAM/ROM`, bit 7 (×2), `SYS_REG` |
 | 74HC139              | 1   | Dual 2-to-4 line decoder     | System register selects                     |
-| 74HC273              | 2   | Octal D flip-flop with clear | Window 1 and window 2 registers             |
+| 74HC273              | 3   | Octal D flip-flop with clear | Window 1, window 2 and POST registers       |
 | 74HC541              | 5   | Octal buffer, 3-state        | Window register readback (2), bus (3)       |
 | 74HC245              | 1   | Octal bus transceiver        | Expansion data bus                          |
 | 74HC153              | 3   | Dual 4-to-1 data selector    | PA14-PA18 and `ROM/RAM`                     |
 | NE555 (or TLC555)    | 1   | Timer                        | Power-on and push-button reset              |
 | Oscillator           | 1   | 1 MHz                        | CPU clock                                   |
+| 3.3K resistors       | 4   | Pull-ups                     | `/RESET`, `/IRQ`, `/NMI`, RDY               |
+| LEDs                 | 10  | High efficiency              | Power, reset, POST (8)                      |
+| 1.5K resistors       | 10  | LED current limit            | One per LED                                 |
 | 2x20 header          | 1   | 0.1" pin header              | Expansion connector                         |
+| 5V regulator         | 1   | TO-220 pinout                | See [Power Supply](#power-supply)           |
+| 1N5817               | 1   | Schottky diode               | Reverse-polarity protection                 |
+| 22µF polymer         | 2   | Radial, 25V or more          | Regulator input and output                  |
+| Barrel jack          | 1   | 5.5/2.1 mm                   | Power input                                 |
 
 Backplane and cards:
 
 | Part               | Qty | Type                 | Job                                |
 |--------------------|-----|----------------------|------------------------------------|
 | 74HC154            | 2   | 4-to-16 line decoder | `/FWn` and `/SLOTn`                |
-| 10K bussed network | 1   | 9-pin SIP            | D0-D7 pull-ups                     |
+| 10K resistors      | 8   | Pull-ups             | D0-D7                              |
 | 2x20 socket        | 1   | 0.1" socket          | Expansion connector                |
 | W65C51N (or R6551) | 2   | ACIA                 | Slot 1 and 2 cards                 |
 | W65C22N            | 1   | VIA                  | Slot 3 card                        |
@@ -545,6 +633,7 @@ Backplane and cards:
 | Area             | Hardware                                       | Emulator                                                  |
 |------------------|------------------------------------------------|-----------------------------------------------------------|
 | Unmapped `$Cxxx` | Empty slots read `$FF`; `$C002-$C00F` floats   | Reads `$FF`, writes ignored                               |
+| POST register    | `$C002` latches a code onto 8 LEDs             | Not implemented; writes ignored                           |
 | Flash writes     | Ignored unless preceded by the unlock sequence | Program, erase and ID commands; busy time in instructions |
 | Flash `/WE`      | Jumper can disable writes                      | Always write-enabled                                      |
 | VIA timers       | Count `CLK` cycles                             | Count instructions                                        |
