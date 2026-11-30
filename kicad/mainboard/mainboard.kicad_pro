@@ -256,7 +256,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "v6502.kicad_pro",
+    "filename": "mainboard.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -411,7 +411,7 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "v6502.kicad_sch",
+        "filename": "mainboard.kicad_sch",
         "name": "Root",
         "uuid": "8f1c8a49-e97a-4266-bbf6-48440f9f8764"
       }

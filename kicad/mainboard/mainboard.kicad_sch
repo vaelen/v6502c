@@ -9450,7 +9450,7 @@
 			(uuid "5ac79403-2023-4295-b42a-67bfca475509")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR079")
 					(unit 1)
@@ -9528,7 +9528,7 @@
 			(uuid "dbe7f47c-f5a0-4e0a-b5c7-e9214043e6f4")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR070")
 					(unit 1)
@@ -9606,7 +9606,7 @@
 			(uuid "d6a43867-ad64-40be-ba10-262e8cd74369")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR081")
 					(unit 1)
@@ -9688,7 +9688,7 @@
 			(uuid "30831225-6c77-4fbc-b6b1-7a11e2eecccf")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "R4")
 					(unit 1)
@@ -9767,7 +9767,7 @@
 			(uuid "2ba24642-9176-49e0-bf16-9aab96bd4688")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR072")
 					(unit 1)
@@ -9845,7 +9845,7 @@
 			(uuid "82204e6c-4f75-4582-866d-3f7ffad5af88")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR078")
 					(unit 1)
@@ -9949,7 +9949,7 @@
 			(uuid "ab34729a-8d0b-463e-bc8d-99e2f5bc4f58")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "D2")
 					(unit 1)
@@ -10027,7 +10027,7 @@
 			(uuid "1c8353fc-8afa-4dfb-b893-0debba33975d")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR066")
 					(unit 1)
@@ -10151,7 +10151,7 @@
 			(uuid "fba95f29-b49b-4053-896e-4fd107c99d66")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "U16")
 					(unit 1)
@@ -10229,7 +10229,7 @@
 			(uuid "d48d539a-15ec-4fe3-931f-bb1e6eae79b2")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR080")
 					(unit 1)
@@ -10308,7 +10308,7 @@
 			(uuid "298e8ace-c45c-4497-a95e-67ac9ed50670")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR071")
 					(unit 1)
@@ -10390,7 +10390,7 @@
 			(uuid "bf8c1948-c31a-4bc6-bfa7-ad23842117e6")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "R2")
 					(unit 1)
@@ -10562,7 +10562,7 @@
 			(uuid "0c5f76cd-434c-43e5-b8d6-153cdf2cb21a")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "U3")
 					(unit 1)
@@ -10644,7 +10644,7 @@
 			(uuid "3c7a8486-7fbb-4941-894d-b6d66ac3bf40")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "R5")
 					(unit 1)
@@ -10726,7 +10726,7 @@
 			(uuid "19b5df5b-4595-4ff2-be33-6151e85c01dc")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "C2")
 					(unit 1)
@@ -10808,7 +10808,7 @@
 			(uuid "d0263065-b1e4-4907-a9ab-515d5158834b")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "C1")
 					(unit 1)
@@ -10899,7 +10899,7 @@
 			(uuid "450a2f47-21c9-424b-910c-f4717bbc2488")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "RN1")
 					(unit 1)
@@ -10977,7 +10977,7 @@
 			(uuid "55ba818b-39f1-43a9-92f3-36c7bc14a759")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR073")
 					(unit 1)
@@ -11056,7 +11056,7 @@
 			(uuid "845afa58-3bd2-435f-8c67-730615bcc68b")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR082")
 					(unit 1)
@@ -11135,7 +11135,7 @@
 			(uuid "b2b68313-5cb0-480c-b205-d305f079b4ab")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR068")
 					(unit 1)
@@ -11213,7 +11213,7 @@
 			(uuid "2cd93992-7ab2-4872-8e7b-4ac7ab6501f4")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR037")
 					(unit 1)
@@ -11291,7 +11291,7 @@
 			(uuid "dbb700a5-9442-48a3-aec5-6c2a8257374c")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR042")
 					(unit 1)
@@ -11370,7 +11370,7 @@
 			(uuid "4d345474-12cb-4385-a11d-619a68201397")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR076")
 					(unit 1)
@@ -11448,7 +11448,7 @@
 			(uuid "d1818df5-f33a-4216-8ddf-da900f05881c")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR069")
 					(unit 1)
@@ -11644,7 +11644,7 @@
 			(uuid "7662d219-c9aa-4e17-b15e-ecf17c793095")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "U1")
 					(unit 1)
@@ -11722,7 +11722,7 @@
 			(uuid "71eac524-f0b1-4228-8a71-9e84a8a300ef")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR074")
 					(unit 1)
@@ -11800,7 +11800,7 @@
 			(uuid "dbb700a5-9442-48a3-aec5-6c2a8257374d")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR041")
 					(unit 1)
@@ -11898,7 +11898,7 @@
 			(uuid "08d12b7c-cd16-402f-8784-9cc41a9f4e04")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "U4")
 					(unit 1)
@@ -11980,7 +11980,7 @@
 			(uuid "292d24ef-c61f-4a70-8959-01507dac8acf")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "R3")
 					(unit 1)
@@ -12059,7 +12059,7 @@
 			(uuid "2f9d7a92-0bdd-4b1b-b7fb-3dc5988b698c")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR039")
 					(unit 1)
@@ -12139,7 +12139,7 @@
 			(uuid "d6751611-950a-4f38-8cd1-440c5a7c2bff")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "SW2")
 					(unit 1)
@@ -12217,7 +12217,7 @@
 			(uuid "883ca838-d512-441f-8f00-7c53af31a8e6")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR077")
 					(unit 1)
@@ -12297,7 +12297,7 @@
 			(uuid "654d30af-396f-44e5-b637-359719cdbcc6")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "SW1")
 					(unit 1)
@@ -12375,7 +12375,7 @@
 			(uuid "e8a05ef9-0f61-4e26-84fa-f1d4aab4bc60")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR075")
 					(unit 1)
@@ -12509,7 +12509,7 @@
 			(uuid "b5261534-18c1-4f35-9760-729d9fdcfcf7")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "U17")
 					(unit 1)
@@ -12591,7 +12591,7 @@
 			(uuid "ef3924ad-033d-4b04-af02-c6f74fd0cc73")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "R1")
 					(unit 1)
@@ -12669,7 +12669,7 @@
 			(uuid "6cae9bbe-c7d1-446d-ba52-f47775c90e87")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR02")
 					(unit 1)
@@ -12747,7 +12747,7 @@
 			(uuid "a6e54417-ef90-444e-9600-d4102df6e91b")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR044")
 					(unit 1)
@@ -12826,7 +12826,7 @@
 			(uuid "2f9d7a92-0bdd-4b1b-b7fb-3dc5988b698d")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR038")
 					(unit 1)
@@ -12912,7 +12912,7 @@
 			(uuid "b08b3f0b-be42-419e-a261-f0ca2f0d6e94")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "Y1")
 					(unit 1)
@@ -12990,7 +12990,7 @@
 			(uuid "dbb700a5-9442-48a3-aec5-6c2a8257374e")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR040")
 					(unit 1)
@@ -13068,7 +13068,7 @@
 			(uuid "22216eb4-f970-4fc5-a76c-ae6471b0fad8")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR067")
 					(unit 1)
@@ -13170,7 +13170,7 @@
 			(uuid "d0168733-ef75-4158-b111-ff0d8c458d4f")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "D1")
 					(unit 1)
@@ -13250,7 +13250,7 @@
 			(uuid "10ade814-1513-486e-af65-538873754488")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "JP1")
 					(unit 1)
@@ -13328,7 +13328,7 @@
 			(uuid "dbb700a5-9442-48a3-aec5-6c2a8257374f")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR043")
 					(unit 1)
@@ -13500,7 +13500,7 @@
 			(uuid "39d7897b-8f66-4ab1-bd0c-d1534d658d4e")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "U2")
 					(unit 1)
@@ -13578,7 +13578,7 @@
 			(uuid "bac5e62d-be05-44d4-b21c-940f107a2bbf")
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(reference "#PWR03")
 					(unit 1)
@@ -13625,7 +13625,7 @@
 			)
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(page "3")
 				)
@@ -13671,7 +13671,7 @@
 			)
 		)
 		(instances
-			(project "v6502"
+			(project "mainboard"
 				(path "/8f1c8a49-e97a-4266-bbf6-48440f9f8764"
 					(page "2")
 				)
