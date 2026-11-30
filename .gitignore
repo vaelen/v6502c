@@ -6,5 +6,5 @@
 *.a
 *~
 /msbasic/tmp
-/kicad/.history
+/kicad/*/.history
 ~*.lck

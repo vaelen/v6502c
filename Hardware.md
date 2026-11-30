@@ -12,31 +12,42 @@ but uses its own addresses, its own banking scheme, and no video hardware.
 ## Block Diagram
 
 ```
-             A0-A15, D0-D7, R/W, CLK, /RESET, /IRQ, /NMI
-  +--------+ ==================================================
-  | 65C02  |      |            |             |            |
-  +--------+  +--------+  +---------+  +----------+  +-----------+
-              | Bank   |  | 512K    |  | 512K     |  | I/O       |
-              | logic  |->| SRAM    |  | flash    |  | decode    |
-              | regs   |->|         |  |          |  | /SLOTn    |
-              +--------+  +---------+  +----------+  | /FWn      |
-                  |  PA14-PA18, ROM/RAM   ^          +-----------+
-                  +-----------------------+             |
-                                         +-------+-------+-------+
-                                         | Slot1 | Slot2 | Slot3 | ...
-                                         | ACIA  | ACIA  | VIA   |
-                                         +-------+-------+-------+
+             A0-A15, D0-D7, R/W, CLK, /RESET, /IRQ, /NMI, RDY
+  +--------+ ===========================================================
+  | 65C02  |      |            |            |             |          |
+  +--------+  +--------+  +---------+  +---------+  +-----------+  +---------+
+              | Bank   |  | 512K    |  | 512K    |  | I/O       |  | Bus     |
+              | logic  |->| SRAM    |  | flash   |  | decode    |->| buffers |
+              | regs   |->|         |  |         |  | /SLOT_EN  |  +---------+
+              +--------+  +---------+  +---------+  | /SYS_REG  |       |
+                  |  PA14-PA18, ROM/RAM  ^          +-----------+       |
+                  +----------------------+               expansion connector
+  main board                                                            |
+  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - | - -
+  backplane          +-------------+                                    |
+                     | Slot decode |<===================================+
+                     | /SLOTn /FWn |
+                     +-------------+
+                       |       |       |
+                   +-------+-------+-------+
+                   | Slot1 | Slot2 | Slot3 | ...
+                   | ACIA  | ACIA  | VIA   |
+                   +-------+-------+-------+
 ```
+
+The main board has no slots of its own. Every slot device, including the ACIAs
+and the VIA, is a card on a separate backplane board, which plugs into the main
+board's expansion connector.
 
 ## Memory Map
 
-| Range         | Contents                                                  |
-|---------------|-----------------------------------------------------------|
-| `$0000-$7FFF` | Fixed RAM (32K)                                           |
-| `$8000-$BFFF` | Window 1: any 16K RAM or ROM bank, set by `$C000`         |
-| `$C000-$C0FF` | I/O page: one 16-byte register window per slot            |
-| `$C100-$CFFF` | Slot firmware: one 256-byte page per slot (slots 1-F)     |
-| `$D000-$FFFF` | Window 2: any 16K RAM or ROM bank, set by `$C001`         |
+| Range         | Contents                                              |
+|---------------|-------------------------------------------------------|
+| `$0000-$7FFF` | Fixed RAM (32K)                                       |
+| `$8000-$BFFF` | Window 1: any 16K RAM or ROM bank, set by `$C000`     |
+| `$C000-$C0FF` | I/O page: one 16-byte register window per slot        |
+| `$C100-$CFFF` | Slot firmware: one 256-byte page per slot (slots 1-F) |
+| `$D000-$FFFF` | Window 2: any 16K RAM or ROM bank, set by `$C001`     |
 
 Window 2 covers `$C000-$FFFF`, but its bottom 4K is never visible: the I/O
 decode disables both memory chips in `$C000-$CFFF`. A bank shown in window 2
@@ -50,51 +61,69 @@ standard configuration MS BASIC runs in.
 
 `$C000-$CFFF` holds the system registers and fifteen slots. Slot *n* owns:
 
-| Window              | Address         | Size      | Select line |
-|---------------------|-----------------|-----------|-------------|
-| Registers           | `$C0n0-$C0nF`   | 16 bytes  | `/SLOTn`    |
-| Firmware (optional) | `$Cn00-$CnFF`   | 256 bytes | `/FWn`      |
+| Window              | Address       | Size      | Select line |
+|---------------------|---------------|-----------|-------------|
+| Registers           | `$C0n0-$C0nF` | 16 bytes  | `/SLOTn`    |
+| Firmware (optional) | `$Cn00-$CnFF` | 256 bytes | `/FWn`      |
 
 `$C000-$C00F` is not a slot: it holds the system registers on the main board,
 selected by `/SYS_REG`. It has no firmware page, because that page would be the
 I/O page itself.
 
-| Slot | Registers     | Firmware      | Device                              |
-|------|---------------|---------------|-------------------------------------|
-| —    | `$C000-$C00F` | (none)        | System registers (main board)       |
-| 1    | `$C010-$C01F` | `$C100-$C1FF` | 6551 ACIA #1, console               |
-| 2    | `$C020-$C02F` | `$C200-$C2FF` | 6551 ACIA #2                        |
-| 3    | `$C030-$C03F` | `$C300-$C3FF` | 6522 VIA                            |
-| 4    | `$C040-$C04F` | `$C400-$C4FF` | File I/O device (emulator only)     |
-| 5-F  | `$C050-$C0FF` | `$C500-$CFFF` | Empty                               |
+| Slot | Registers     | Firmware      | Device                          |
+|------|---------------|---------------|---------------------------------|
+| —    | `$C000-$C00F` | (none)        | System registers (main board)   |
+| 1    | `$C010-$C01F` | `$C100-$C1FF` | 6551 ACIA #1, console           |
+| 2    | `$C020-$C02F` | `$C200-$C2FF` | 6551 ACIA #2                    |
+| 3    | `$C030-$C03F` | `$C300-$C3FF` | 6522 VIA                        |
+| 4    | `$C040-$C04F` | `$C400-$C4FF` | File I/O device (emulator only) |
+| 5-F  | `$C050-$C0FF` | `$C500-$CFFF` | Empty                           |
 
 None of the current devices supply firmware. Any address in `$C000-$CFFF` that
-no device decodes is reserved; on hardware, reads return whatever is left on the
-data bus.
+no device decodes is reserved. On hardware, a read from an empty slot returns
+`$FF` (the backplane pulls the data bus up); a read from `$C002-$C00F` returns
+whatever is left on the data bus.
 
 ### Slot Decode
 
+The decode is split between the two boards. The main board decodes only what it
+needs itself: the whole slot region, and its own system registers.
+
 ```
+Main board:
+
 /SLOT_EN = 74HC138 Y6           ; $C000-$CFFF
            inputs  A=A13  B=A14  C=A15
            enables G1=+5V  /G2A=GND  /G2B=A12
 
+/SYS_REG = 74HC688 /P=Q         ; system registers $C000-$C00F
+           P0-P7 = A4-A11,  Q0-Q7 = GND,  /G = /SLOT_EN
+
+Backplane:
+
 /FWn     = 74HC154 #1 Yn        ; firmware page $Cn00-$CnFF
            inputs  A11-A8,  enables /SLOT_EN and GND
 
-/SYS_REG = 74HC154 #2 Y0        ; system registers $C000-$C00F
 /SLOTn   = 74HC154 #2 Yn        ; slot registers $C0n0-$C0nF, n = 1-15
            inputs  A7-A4,   enables /FW0 and GND
+           Y0 not connected
 ```
 
 `/SLOT_EN` is low for any access to `$C000-$CFFF`, the whole slot region; it is
 not a per-slot select like `/SLOTn`. Tying `/G2B` to A12 means Y6 is active only
-when A15-A12 = `1100`, so `/SLOT_EN` needs no inverters. `/FW0` is not a
-firmware select: page `$C0` is the I/O page, and `/FW0` enables the second '154,
-so the two decoders together produce `/SYS_REG`, the fifteen register selects
-`/SLOT1`-`/SLOT15` and the fifteen firmware selects `/FW1`-`/FW15`. Signal
-names number slots in decimal, and addresses in hex: `/SLOT10` selects
-`$C0A0-$C0AF` and `/FW10` selects `$CA00-$CAFF`.
+when A15-A12 = `1100`, so `/SLOT_EN` needs no inverters.
+
+The '688 is an 8-bit comparator. Its `/P=Q` output goes low when it is enabled
+and every P input equals its Q input, so with the Q inputs on GND it is low
+only when `/SLOT_EN` is low and A11-A4 are all zero: `$C000-$C00F`.
+
+On the backplane, `/FW0` is not a firmware select: page `$C0` is the I/O page,
+and `/FW0` enables the second '154. The second '154's Y0 would select
+`$C000-$C00F`, which belongs to the main board, so it is left unconnected and
+no card can answer there. The two decoders together produce the fifteen
+register selects `/SLOT1`-`/SLOT15` and the fifteen firmware selects
+`/FW1`-`/FW15`. Signal names number slots in decimal, and addresses in hex:
+`/SLOT10` selects `$C0A0-$C0AF` and `/FW10` selects `$CA00-$CAFF`.
 
 None of these selects are qualified by `CLK`. The 6551 and 6522 take `CLK`
 directly on their PHI2 pins, and every other write strobe below is qualified
@@ -102,25 +131,108 @@ separately.
 
 ### Slot Connector Signals
 
-| Signal          | Direction  | Notes                                             |
-|-----------------|------------|---------------------------------------------------|
-| D0-D7           | Bidir      | Data bus                                          |
-| A0-A7           | To card    | Enough for both the register and firmware windows |
-| R/W             | To card    |                                                   |
-| CLK             | To card    | System clock                                      |
-| `/RESET`        | To card    | From the 555 reset circuit                        |
-| `/IRQ`          | From card  | Open-drain only; pulled up on the main board      |
-| `/NMI`          | From card  | Open-drain only; pulled up on the main board      |
-| RDY             | Bidir      | Open-drain only; pulled up on the main board      |
-| `/SLOTn`        | To card    | Register window `$C0n0-$C0nF`                     |
-| `/FWn`          | To card    | Firmware page `$Cn00-$CnFF`                       |
-| +5V, GND        |            |                                                   |
+| Signal   | Direction | Notes                                        |
+|----------|-----------|----------------------------------------------|
+| D0-D7    | Bidir     | Data bus                                     |
+| A0-A15   | To card   | Full address bus                             |
+| R/W      | To card   |                                              |
+| CLK      | To card   | System clock                                 |
+| `/RESET` | To card   | From the 555 reset circuit                   |
+| `/IRQ`   | From card | Open-drain only; pulled up on the main board |
+| `/NMI`   | From card | Open-drain only; pulled up on the main board |
+| RDY      | Bidir     | Open-drain only; pulled up on the main board |
+| `/SLOTn` | To card   | Register window `$C0n0-$C0nF`                |
+| `/FWn`   | To card   | Firmware page `$Cn00-$CnFF`                  |
+| +5V, GND |           |                                              |
 
 A card reads its registers with `/SLOTn` and A0-A3, and its firmware ROM with
-`/FWn` and A0-A7. A slow card can pull RDY low to add wait states. The CPU
+`/FWn` and A0-A7. The rest of the address bus is there for cards that want to
+watch the whole bus, such as a bus monitor or debugger. A card can't put memory
+outside its slot windows: there is no `/INHIBIT` line to disable the main
+board's RAM and ROM, and no DMA. A card that needs a lot of storage, like a
+framebuffer or a block device, sits behind a data port in its register window
+instead. A slow card can pull RDY low to add wait states. The CPU
 drives RDY low itself while it executes `WAI`, so a card must never drive it
-high. The devices in slots 1-3 may sit on the main board instead of
-on cards; they are wired exactly as a card would be.
+high.
+
+### Expansion Connector
+
+The main board connects to the backplane through one 2x20 0.1" header. It
+carries the buffered system bus plus `/SLOT_EN`; the backplane builds the slot
+selects itself. A right-angle header that plugs the backplane straight in is
+better than a ribbon cable. If a cable is used, keep it under about 15 cm.
+
+| Pin | Signal   | Pin | Signal     |
+|-----|----------|-----|------------|
+| 1   | +5V      | 2   | +5V        |
+| 3   | GND      | 4   | GND        |
+| 5   | D0       | 6   | D1         |
+| 7   | D2       | 8   | D3         |
+| 9   | D4       | 10  | D5         |
+| 11  | D6       | 12  | D7         |
+| 13  | GND      | 14  | CLK        |
+| 15  | GND      | 16  | R/W        |
+| 17  | A0       | 18  | A1         |
+| 19  | A2       | 20  | A3         |
+| 21  | A4       | 22  | A5         |
+| 23  | A6       | 24  | A7         |
+| 25  | A8       | 26  | A9         |
+| 27  | A10      | 28  | A11        |
+| 29  | A12      | 30  | A13        |
+| 31  | A14      | 32  | A15        |
+| 33  | GND      | 34  | `/SLOT_EN` |
+| 35  | `/RESET` | 36  | `/IRQ`     |
+| 37  | `/NMI`   | 38  | RDY        |
+| 39  | GND      | 40  | +5V        |
+
+On a ribbon cable the conductors run in pin order, so CLK (pin 14) has a ground
+conductor on each side.
+
+### Bus Buffers
+
+The CPU does not drive the connector directly; the cable and fifteen cards are
+too much load. All buffers sit on the main board, between the CPU's bus and the
+connector:
+
+```
+A0-A7                -> 74HC541 #3 -> connector      ; /OE1, /OE2 = GND
+A8-A15               -> 74HC541 #4 -> connector      ; /OE1, /OE2 = GND
+R/W, CLK, /RESET,    -> 74HC541 #5 -> connector      ; /OE1, /OE2 = GND
+/SLOT_EN                (4 spare)
+D0-D7               <-> 74HC245    <-> connector     ; A side = CPU, /OE = GND
+
+DIR = OR(OR(NOT R/W, /SLOT_EN), NOT /SYS_REG)        ; 74HC32, 74HC04
+```
+
+- The '245 is always enabled. `DIR` is high (A to B, CPU to connector) on
+  every cycle except a read from a card, so a card watching the bus sees the
+  data of every write and of every onboard read too.
+- `DIR` is low (B to A, connector to CPU) only when R/W = 1, `/SLOT_EN` is low
+  and `/SYS_REG` is high: a read from `$C010-$CFFF`. Leaving `/SYS_REG` out
+  would make the '245 fight the system register readback '541s.
+- The onboard RAM and flash are disabled throughout `$C000-$CFFF`, so nothing
+  else drives the CPU's data bus while the '245 does.
+- `/IRQ`, `/NMI` and RDY are open-drain and are not buffered. Their pull-ups are
+  on the main board only; the backplane must not add its own.
+- A series resistor of about 33Ω at the CLK buffer's output damps ringing on
+  the cable.
+- Nothing that answers in `$C010-$CFFF` may sit on the CPU side of the
+  buffers. A future onboard device goes on the connector side, wired like a
+  card.
+
+### Backplane
+
+The backplane is a separate board with the slot connectors. Besides the slot
+decode above, it has:
+
+- The two '154s, fed from the connector's A4-A11 and `/SLOT_EN`.
+- A 10K bussed resistor network pulling D0-D7 up, so a read from an empty slot
+  returns `$FF`, matching the emulator.
+- A separate +5V input (barrel jack or screw terminal), its ground tied to the
+  connector's, for cards that draw more than the connector's three +5V pins
+  can carry.
+- The slot connectors, each carrying the signals listed above. Every slot gets
+  the same bus; only `/SLOTn` and `/FWn` differ.
 
 ## Memory Banking
 
@@ -130,11 +242,11 @@ The RAM is an AS6C4008 (512K) and the ROM is an SST39SF040 flash (512K). Each
 is thirty-two 16K blocks. RAM blocks 30 and 31 hold the fixed 32K, so RAM banks
 0-29 are distinct from fixed memory:
 
-| Block | RAM                                       | Flash          |
-|-------|-------------------------------------------|----------------|
-| 0-29  | RAM banks 0-29                            | ROM banks 0-29 |
-| 30    | Fixed `$0000-$3FFF` (bank 30 aliases it)  | ROM bank 30    |
-| 31    | Fixed `$4000-$7FFF` (bank 31 aliases it)  | ROM bank 31    |
+| Block | RAM                                      | Flash          |
+|-------|------------------------------------------|----------------|
+| 0-29  | RAM banks 0-29                           | ROM banks 0-29 |
+| 30    | Fixed `$0000-$3FFF` (bank 30 aliases it) | ROM bank 30    |
+| 31    | Fixed `$4000-$7FFF` (bank 31 aliases it) | ROM bank 31    |
 
 Selecting RAM bank 30 or 31 shows fixed RAM a second time; it is harmless but
 gains nothing. There is no bank count register: software assumes 32 ROM banks
@@ -142,19 +254,19 @@ and 30 usable RAM banks.
 
 ### System Registers
 
-| Address       | R/W | Contents                                   | Reset value   |
-|---------------|-----|--------------------------------------------|---------------|
-| `$C000`       | R/W | Window 1 bank (`$8000-$BFFF`)              | `$00` (RAM 0) |
-| `$C001`       | R/W | Window 2 bank (`$C000-$FFFF`)              | `$80` (ROM 0) |
-| `$C002-$C00F` | —   | Reserved                                   |               |
+| Address       | R/W | Contents                      | Reset value   |
+|---------------|-----|-------------------------------|---------------|
+| `$C000`       | R/W | Window 1 bank (`$8000-$BFFF`) | `$00` (RAM 0) |
+| `$C001`       | R/W | Window 2 bank (`$C000-$FFFF`) | `$80` (ROM 0) |
+| `$C002-$C00F` | —   | Reserved                      |               |
 
 Both window registers use the same format:
 
-| Bit | Meaning                                                |
-|-----|--------------------------------------------------------|
-| 7   | 1 = ROM (flash), 0 = RAM                               |
-| 6-5 | Reserved; write 0. Stored and read back unchanged      |
-| 4-0 | Bank number within the selected chip                   |
+| Bit | Meaning                                           |
+|-----|---------------------------------------------------|
+| 7   | 1 = ROM (flash), 0 = RAM                          |
+| 6-5 | Reserved; write 0. Stored and read back unchanged |
+| 4-0 | Bank number within the selected chip              |
 
 The registers are fully readable, so an interrupt handler can save and restore
 the current mapping. A new value takes effect on the next bus cycle.
@@ -217,14 +329,14 @@ ROM/RAM          0          0          W1.Q7      W2.Q7      ; 1 = ROM
 
 ### Memory Chip Hookup
 
-| Pin         | AS6C4008 (RAM)      | SST39SF040 (flash)                       |
-|-------------|---------------------|------------------------------------------|
-| A0-A13      | CPU A0-A13          | CPU A0-A13                               |
-| A14-A18     | PA14-PA18           | PA14-PA18                                |
-| Chip enable | `/CE` = `/RAM_CE`   | `/CE` = `/ROM_CE`                        |
-| `/OE`       | `/MEM_OE`           | `/MEM_OE`                                |
-| `/WE`       | `/MEM_WE`           | `/MEM_WE` through a write-protect jumper |
-| D0-D7       | Data bus            | Data bus                                 |
+| Pin         | AS6C4008 (RAM)    | SST39SF040 (flash)                       |
+|-------------|-------------------|------------------------------------------|
+| A0-A13      | CPU A0-A13        | CPU A0-A13                               |
+| A14-A18     | PA14-PA18         | PA14-PA18                                |
+| Chip enable | `/CE` = `/RAM_CE` | `/CE` = `/ROM_CE`                        |
+| `/OE`       | `/MEM_OE`         | `/MEM_OE`                                |
+| `/WE`       | `/MEM_WE`         | `/MEM_WE` through a write-protect jumper |
+| D0-D7       | Data bus          | Data bus                                 |
 
 The upper address pins are not in the same order on the two chips:
 
@@ -250,13 +362,13 @@ The chip decodes only flash A14-A0 for commands, so any odd bank in window 1
 supplies `$5555` and any even bank in window 2 supplies `$2AAA`. Each cell below
 is one write, as CPU `address:data` with that mapping:
 
-| Operation    | 1         | 2         | 3         | 4         | 5         | 6         |
-|--------------|-----------|-----------|-----------|-----------|-----------|-----------|
-| Byte program | 9555:AA   | EAAA:55   | 9555:A0   | addr:data |           |           |
-| Sector erase | 9555:AA   | EAAA:55   | 9555:80   | 9555:AA   | EAAA:55   | sector:30 |
-| Chip erase   | 9555:AA   | EAAA:55   | 9555:80   | 9555:AA   | EAAA:55   | 9555:10   |
-| ID entry     | 9555:AA   | EAAA:55   | 9555:90   |           |           |           |
-| ID exit      | any:F0    |           |           |           |           |           |
+| Operation    | 1       | 2       | 3       | 4         | 5       | 6         |
+|--------------|---------|---------|---------|-----------|---------|-----------|
+| Byte program | 9555:AA | EAAA:55 | 9555:A0 | addr:data |         |           |
+| Sector erase | 9555:AA | EAAA:55 | 9555:80 | 9555:AA   | EAAA:55 | sector:30 |
+| Chip erase   | 9555:AA | EAAA:55 | 9555:80 | 9555:AA   | EAAA:55 | 9555:10   |
+| ID entry     | 9555:AA | EAAA:55 | 9555:90 |           |         |           |
+| ID exit      | any:F0  |         |         |           |         |           |
 
 The final write of a program or erase goes to the target bank: switch window 1
 to it after the unlock writes, then write the data or sector command there.
@@ -288,19 +400,19 @@ programming or erasing. The flash's 4K sectors line up with `$D000`, `$E000` and
 
 The W65C51N is the current part. Both ACIAs are wired the same way:
 
-| Pin             | Connection                                         |
-|-----------------|----------------------------------------------------|
-| CS0             | +5V                                                |
-| `/CS1`          | `/SLOT1` or `/SLOT2`                               |
-| RS0, RS1        | A0, A1                                             |
-| R/W             | CPU                                                |
-| PHI2            | `CLK`                                              |
-| `/RES`          | `/RESET`                                           |
-| `/IRQ`          | System `/IRQ` (open-drain)                         |
-| XTLI            | 1.8432 MHz oscillator, shared by both ACIAs        |
-| `/CTS`          | GND (the transmitter is disabled while it is high) |
-| `/DCD`, `/DSR`  | GND                                                |
-| TxD, RxD        | 5V TTL USB-serial adapter                          |
+| Pin            | Connection                                         |
+|----------------|----------------------------------------------------|
+| CS0            | +5V                                                |
+| `/CS1`         | `/SLOT1` or `/SLOT2`                               |
+| RS0, RS1       | A0, A1                                             |
+| R/W            | CPU                                                |
+| PHI2           | `CLK`                                              |
+| `/RES`         | `/RESET`                                           |
+| `/IRQ`         | System `/IRQ` (open-drain)                         |
+| XTLI           | 1.8432 MHz oscillator on the card                  |
+| `/CTS`         | GND (the transmitter is disabled while it is high) |
+| `/DCD`, `/DSR` | GND                                                |
+| TxD, RxD       | 5V TTL USB-serial adapter                          |
 
 The ACIA decodes only A0-A1, so its four registers repeat four times through
 its 16-byte window.
@@ -342,16 +454,16 @@ on a board without one.
 
 ## CPU, Clock and Reset
 
-| Item           | Part / connection                                             |
-|----------------|---------------------------------------------------------------|
-| CPU            | W65C02S                                                       |
-| Clock          | 1 MHz oscillator drives `CLK` (emulator: roughly 1 MHz)       |
-| Clock enable   | Oscillator EN on a 3.3K pull-up; a switch to GND stops `CLK`  |
-| CPU clock pins | PHI2 (pin 37) on `CLK`; PHI1O and PHI2O not connected         |
-| Reset          | NE555 power-on timer plus a push button, driving `/RESET`     |
-| `/IRQ`, `/NMI` | 3.3K pull-ups; all sources open-drain                         |
-| RDY            | 3.3K pull-up, shared with the slots (not tied to +5V)         |
-| `/SO`, BE      | Tied to +5V                                                   |
+| Item           | Part / connection                                            |
+|----------------|--------------------------------------------------------------|
+| CPU            | W65C02S                                                      |
+| Clock          | 1 MHz oscillator drives `CLK` (emulator: roughly 1 MHz)      |
+| Clock enable   | Oscillator EN on a 3.3K pull-up; a switch to GND stops `CLK` |
+| CPU clock pins | PHI2 (pin 37) on `CLK`; PHI1O and PHI2O not connected        |
+| Reset          | NE555 power-on timer plus a push button, driving `/RESET`    |
+| `/IRQ`, `/NMI` | 3.3K pull-ups; all sources open-drain                        |
+| RDY            | 3.3K pull-up, shared with the slots (not tied to +5V)        |
+| `/SO`, BE      | Tied to +5V                                                  |
 
 The W65C02S drives RDY low during `WAI`, so tying RDY straight to +5V would
 short that output. The pull-up lets the CPU, or a slot card, pull it low.
@@ -398,30 +510,41 @@ GND --+-------------------+-------- 555 pin 1 (GND)
 
 ## Parts List
 
-| Part                  | Qty | Type                         | Job                                        |
-|-----------------------|-----|------------------------------|--------------------------------------------|
-| W65C02S               | 1   | CPU                          |                                            |
-| AS6C4008-55PCN        | 1   | 512K SRAM                    | Main memory                                |
-| SST39SF040-70-4C-PHE  | 1   | 512K flash                   | ROM                                        |
-| W65C51N (or R6551)    | 2   | ACIA                         | Slots 1 and 2                              |
-| W65C22N               | 1   | VIA                          | Slot 3                                     |
-| 74HC138               | 1   | 3-to-8 line decoder          | `/SLOT_EN`                                 |
-| 74HC154               | 2   | 4-to-16 line decoder         | `/FWn`, `/SLOTn` and `/SYS_REG`            |
-| 74HC00                | 1   | Quad 2-input NAND gate       | `/MEM_WE`, `/MEM_OE`, `/RAM_CE`, `/ROM_CE` |
-| 74HC32                | 1   | Quad 2-input OR gate         | System register enables (2 spare)          |
-| 74HC04                | 1   | Hex inverter                 | `NOT R/W`, `RAM/ROM`, window 2 bit 7 (×2)  |
-| 74HC139               | 1   | Dual 2-to-4 line decoder     | System register selects                    |
-| 74HC273               | 2   | Octal D flip-flop with clear | Window 1 and window 2 registers            |
-| 74HC541               | 2   | Octal buffer, 3-state        | Window register readback                   |
-| 74HC153               | 3   | Dual 4-to-1 data selector    | PA14-PA18 and `ROM/RAM`                    |
-| NE555 (or TLC555)     | 1   | Timer                        | Power-on and push-button reset             |
-| Oscillators           | 2   | 1 MHz and 1.8432 MHz         | CPU clock and ACIA baud clock              |
+| Part                 | Qty | Type                         | Job                                         |
+|----------------------|-----|------------------------------|---------------------------------------------|
+| W65C02S              | 1   | CPU                          |                                             |
+| AS6C4008-55PCN       | 1   | 512K SRAM                    | Main memory                                 |
+| SST39SF040-70-4C-PHE | 1   | 512K flash                   | ROM                                         |
+| 74HC138              | 1   | 3-to-8 line decoder          | `/SLOT_EN`                                  |
+| 74HC688              | 1   | 8-bit comparator             | `/SYS_REG`                                  |
+| 74HC00               | 1   | Quad 2-input NAND gate       | `/MEM_WE`, `/MEM_OE`, `/RAM_CE`, `/ROM_CE`  |
+| 74HC32               | 1   | Quad 2-input OR gate         | System register enables, data buffer `DIR`  |
+| 74HC04               | 1   | Hex inverter                 | `NOT R/W`, `RAM/ROM`, bit 7 (×2), `SYS_REG` |
+| 74HC139              | 1   | Dual 2-to-4 line decoder     | System register selects                     |
+| 74HC273              | 2   | Octal D flip-flop with clear | Window 1 and window 2 registers             |
+| 74HC541              | 5   | Octal buffer, 3-state        | Window register readback (2), bus (3)       |
+| 74HC245              | 1   | Octal bus transceiver        | Expansion data bus                          |
+| 74HC153              | 3   | Dual 4-to-1 data selector    | PA14-PA18 and `ROM/RAM`                     |
+| NE555 (or TLC555)    | 1   | Timer                        | Power-on and push-button reset              |
+| Oscillator           | 1   | 1 MHz                        | CPU clock                                   |
+| 2x20 header          | 1   | 0.1" pin header              | Expansion connector                         |
+
+Backplane and cards:
+
+| Part               | Qty | Type                 | Job                                |
+|--------------------|-----|----------------------|------------------------------------|
+| 74HC154            | 2   | 4-to-16 line decoder | `/FWn` and `/SLOTn`                |
+| 10K bussed network | 1   | 9-pin SIP            | D0-D7 pull-ups                     |
+| 2x20 socket        | 1   | 0.1" socket          | Expansion connector                |
+| W65C51N (or R6551) | 2   | ACIA                 | Slot 1 and 2 cards                 |
+| W65C22N            | 1   | VIA                  | Slot 3 card                        |
+| Oscillators        | 2   | 1.8432 MHz           | ACIA baud clock, one per ACIA card |
 
 ## Emulator Differences
 
 | Area             | Hardware                                       | Emulator                                                  |
 |------------------|------------------------------------------------|-----------------------------------------------------------|
-| Unmapped `$Cxxx` | Floating data bus                              | Reads `$FF`, writes ignored                               |
+| Unmapped `$Cxxx` | Empty slots read `$FF`; `$C002-$C00F` floats   | Reads `$FF`, writes ignored                               |
 | Flash writes     | Ignored unless preceded by the unlock sequence | Program, erase and ID commands; busy time in instructions |
 | Flash `/WE`      | Jumper can disable writes                      | Always write-enabled                                      |
 | VIA timers       | Count `CLK` cycles                             | Count instructions                                        |

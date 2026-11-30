@@ -256,7 +256,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "v6502.kicad_pro",
+    "filename": "backplane.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -411,30 +411,18 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "v6502.kicad_sch",
+        "filename": "backplane.kicad_sch",
         "name": "Root",
-        "uuid": "8f1c8a49-e97a-4266-bbf6-48440f9f8764"
+        "uuid": "8d4799b8-0467-4ed7-a9df-5c1b74457760"
       }
     ],
-    "used_designators": "D1-2,C1-2,R1-5,JP1,RN1,SW1-3,Y1,#PWR1-78,U1-19",
+    "used_designators": "",
     "variants": []
   },
   "sheets": [
     [
-      "8f1c8a49-e97a-4266-bbf6-48440f9f8764",
+      "8d4799b8-0467-4ed7-a9df-5c1b74457760",
       "Root"
-    ],
-    [
-      "9ab6a516-540e-4e90-b316-84f7b2bd7816",
-      "Address Mapper"
-    ],
-    [
-      "f163a7e0-e208-4725-8f19-208717123d1e",
-      "Slot Selector"
-    ],
-    [
-      "646c5a00-3cf9-42b6-a66c-2b62f14d87c9",
-      "Serial Port"
     ]
   ],
   "text_variables": {},
