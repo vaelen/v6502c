@@ -99,13 +99,15 @@ Main board:
 /SYS_REG = 74HC688 /P=Q         ; system registers $C000-$C00F
            P0-P7 = A4-A11,  Q0-Q7 = GND,  /G = /SLOT_EN
 
-Backplane:
+Backplane (slots 1-7):
 
-/FWn     = 74HC154 #1 Yn        ; firmware page $Cn00-$CnFF
-           inputs  A11-A8,  enables /SLOT_EN and GND
+/FWn     = 74HC138 #1 Yn        ; firmware page $Cn00-$CnFF
+           inputs  A=A8  B=A9  C=A10
+           enables G1=+5V  /G2A=/SLOT_EN  /G2B=A11
 
-/SLOTn   = 74HC154 #2 Yn        ; slot registers $C0n0-$C0nF, n = 1-15
-           inputs  A7-A4,   enables /FW0 and GND
+/SLOTn   = 74HC138 #2 Yn        ; slot registers $C0n0-$C0nF, n = 1-7
+           inputs  A=A4  B=A5  C=A6
+           enables G1=+5V  /G2A=/FW0  /G2B=A7
            Y0 not connected
 ```
 
@@ -118,11 +120,16 @@ and every P input equals its Q input, so with the Q inputs on GND it is low
 only when `/SLOT_EN` is low and A11-A4 are all zero: `$C000-$C00F`.
 
 On the backplane, `/FW0` is not a firmware select: page `$C0` is the I/O page,
-and `/FW0` enables the second '154. The second '154's Y0 would select
+and `/FW0` enables the second '138. The second '138's Y0 would select
 `$C000-$C00F`, which belongs to the main board, so it is left unconnected and
-no card can answer there. The two decoders together produce the fifteen
-register selects `/SLOT1`-`/SLOT15` and the fifteen firmware selects
-`/FW1`-`/FW15`. Signal names number slots in decimal, and addresses in hex:
+no card can answer there. Tying `/G2B` to A11 on the first '138 and to A7 on
+the second limits the backplane to slots 1-7: pages `$C100-$C7FF` and
+registers `$C010-$C07F`.
+
+Slots 8-15 would go on a second backplane with a 74HC154 on A11-A8 in place of
+the first '138 (`/G1` = `/SLOT_EN`, `/G2` = GND, Y8-Y15 = `/FW8`-`/FW15`), and
+a '138 on A6-A4 enabled by `/FW0` and A7 *high* for `/SLOT8`-`/SLOT15`. No such
+board exists yet. Signal names number slots in decimal, and addresses in hex:
 `/SLOT10` selects `$C0A0-$C0AF` and `/FW10` selects `$CA00-$CAFF`.
 
 None of these selects are qualified by `CLK`. The 6551 and 6522 take `CLK`
@@ -161,9 +168,11 @@ The main board connects to the backplane through one 2x20 0.1" header. It
 carries the buffered system bus plus `/SLOT_EN`; the backplane builds the slot
 selects itself. Each board has a shrouded, keyed 2x20 box header, and a
 standard 40-pin female-to-female IDC ribbon cable (the kind used for Raspberry
-Pi GPIO) joins them, so the boards can be stacked. Keep the cable under about
-15 cm. Both boards are 160 × 100 mm (Eurocard), with mounting holes in the
-same places so they stack on standoffs.
+Pi GPIO) joins them. Both boards are 160 × 100 mm (Eurocard), with mounting
+holes in the same places, and the backplane stacks on standoffs above the main
+board. On the backplane the box header is slot 0, at the opposite end of the
+board from the main board's header, so the cable runs the length of the stack:
+about 20 cm. Keep it no longer than that.
 
 | Pin | Signal        | Pin | Signal        |
 |-----|---------------|-----|---------------|
@@ -201,7 +210,7 @@ crimped backwards.
 
 ### Bus Buffers
 
-The CPU does not drive the connector directly; the cable and fifteen cards are
+The CPU does not drive the connector directly; the cable and the cards are
 too much load. All buffers sit on the main board, between the CPU's bus and the
 connector:
 
@@ -233,17 +242,31 @@ DIR = OR(OR(NOT R/W, /SLOT_EN), NOT /SYS_REG)        ; 74HC32, 74HC04
 
 ### Backplane
 
-The backplane is a separate board with the slot connectors. Besides the slot
-decode above, it has:
+The backplane is a separate 4-layer board with slot 0 (the expansion connector
+from the main board) and slots 1-7. Besides the slot decode above, it has:
 
-- The two '154s, fed from the connector's A4-A11 and `/SLOT_EN`.
+- The two '138s, fed from slot 0's A4-A11 and `/SLOT_EN`.
 - 10K pull-up resistors on D0-D7, so a read from an empty slot returns `$FF`,
   matching the emulator.
-- A separate +5V input (barrel jack or screw terminal), its ground tied to the
-  connector's, for cards that draw more than the connector's four +5V pins
-  can carry.
-- The slot connectors, each carrying the signals listed above. Every slot gets
-  the same bus; only `/SLOTn` and `/FWn` differ.
+- The slot connectors. Every slot gets the same bus; only `/SLOTn` and `/FWn`
+  differ.
+
+All power comes from the main board through slot 0's four +5V pins.
+
+Slots 1-7 use the expansion connector's pinout with two pins changed:
+
+| Pin | Slot 0     | Slots 1-7 |
+|-----|------------|-----------|
+| 12  | `/SLOT_EN` | `/SLOTn`  |
+| 27  | NC         | `/FWn`    |
+
+Each slot is a vertical 2x20 female pin socket. A card has a right-angle
+shrouded 2x20 box header along one edge, which plugs into the socket; the
+shroud makes the joint stiffer than a bare pin header. A plain right-angle
+2x20 pin header also fits. The socket is not keyed, so a card can go in
+rotated 180°. Power still lands on power, so nothing shorts, but the card's
+data pins land on RDY, `/IRQ`, `/NMI`, `/RESET` and A12-A15 and can fight
+them, so the card won't work. Mark pin 1 on the silkscreen of both boards.
 
 ## Memory Banking
 
@@ -590,9 +613,6 @@ each side meets all three regulators' requirements:
 A polymer capacitor's resistance also damps the ringing an all-ceramic input
 gets when the adapter is plugged in live.
 
-The backplane has its own +5V input for cards that need more current; see
-[Backplane](#backplane).
-
 ## Parts List
 
 | Part                 | Qty  | Type                         | Job                                         |
@@ -626,9 +646,11 @@ Backplane and cards:
 
 | Part               | Qty | Type                 | Job                                |
 |--------------------|-----|----------------------|------------------------------------|
-| 74HC154            | 2   | 4-to-16 line decoder | `/FWn` and `/SLOTn`                |
+| 74HC138            | 2   | 3-to-8 line decoder  | `/FWn` and `/SLOTn`                |
 | 10K resistors      | 8   | Pull-ups             | D0-D7                              |
-| 2x20 box header    | 1   | Shrouded, keyed      | Expansion connector                |
+| 2x20 box header    | 1   | Shrouded, keyed      | Slot 0                             |
+| 2x20 pin socket    | 7   | Female, vertical     | Slots 1-7                          |
+| 2x20 box header    | 1   | Right-angle, shroud  | One per card                       |
 | 40-pin IDC cable   | 1   | Female-female ribbon | Main board to backplane            |
 | W65C51N (or R6551) | 2   | ACIA                 | Slot 1 and 2 cards                 |
 | W65C22N            | 1   | VIA                  | Slot 3 card                        |
