@@ -159,8 +159,10 @@ high.
 
 The main board connects to the backplane through one 2x20 0.1" header. It
 carries the buffered system bus plus `/SLOT_EN`; the backplane builds the slot
-selects itself. A right-angle header that plugs the backplane straight in is
-better than a ribbon cable. If a cable is used, keep it under about 15 cm.
+selects itself. Each board has a shrouded, keyed 2x20 box header, and a
+standard 40-pin female-to-female IDC ribbon cable (the kind used for Raspberry
+Pi GPIO) joins them, so the boards can be stacked. Keep the cable under about
+15 cm.
 
 | Pin | Signal        | Pin | Signal        |
 |-----|---------------|-----|---------------|
@@ -192,8 +194,9 @@ has a ground conductor on each side.
 The pinout is safe if the connector is plugged in rotated 180°, which maps pin
 *n* to pin 41-*n*. Every power pin lands on a pin of the same kind (+5V on 1, 2,
 39 and 40; GND on 13 and 28, 15 and 26), so a reversed cable cannot short +5V
-to GND. CLK lands on the unconnected pin 27. Use a shrouded, keyed box header
-and a polarized IDC socket anyway, so a reversed plug can't be inserted at all.
+to GND. CLK lands on the unconnected pin 27. The keyed headers and plugs stop a
+reversed plug from going in at all; the pinout covers a cable with one plug
+crimped backwards.
 
 ### Bus Buffers
 
@@ -464,16 +467,16 @@ on a board without one.
 
 ## CPU, Clock and Reset
 
-| Item           | Part / connection                                            |
-|----------------|--------------------------------------------------------------|
-| CPU            | W65C02S                                                      |
-| Clock          | 1 MHz oscillator drives `CLK` (emulator: roughly 1 MHz)      |
-| Clock enable   | Oscillator EN on a 10K pull-up; a switch to GND stops `CLK`  |
-| CPU clock pins | PHI2 (pin 37) on `CLK`; PHI1O and PHI2O not connected        |
-| Reset          | NE555 power-on timer plus a push button, driving `/RESET`    |
-| `/IRQ`, `/NMI` | 3.3K pull-ups; all sources open-drain                        |
-| RDY            | 3.3K pull-up, shared with the slots (not tied to +5V)        |
-| `/SO`, BE      | Tied to +5V                                                  |
+| Item           | Part / connection                                                   |
+|----------------|---------------------------------------------------------------------|
+| CPU            | W65C02S                                                             |
+| Clock          | 1 MHz oscillator drives `CLK` (emulator: roughly 1 MHz)             |
+| Clock enable   | Oscillator EN (pin 1) on a 10K pull-up; a switch to GND stops `CLK` |
+| CPU clock pins | PHI2 (pin 37) on `CLK`; PHI1O and PHI2O not connected               |
+| Reset          | NE555 power-on timer plus a push button, driving `/RESET`           |
+| `/IRQ`, `/NMI` | 3.3K pull-ups; all sources open-drain                               |
+| RDY            | 3.3K pull-up, shared with the slots (not tied to +5V)               |
+| `/SO`, BE      | Tied to +5V                                                         |
 
 The W65C02S drives RDY low during `WAI`, so tying RDY straight to +5V would
 short that output. The pull-up lets the CPU, or a slot card, pull it low.
@@ -573,7 +576,7 @@ The two switching modules are drop-in replacements for the 7805. Their bodies
 are deeper than a TO-220, so leave about 5 mm clear in front of the
 regulator, and room for a clip-on heatsink if a 7805 runs from 12V.
 
-One 22µF polymer capacitor (Würth 870055673002, 35V, 6.3 mm, 2.5 mm pitch) on
+One 22µF polymer capacitor (for example Würth 870055673002) on
 each side meets all three regulators' requirements:
 
 - The 7805 needs 0.33µF in and 0.1µF out.
@@ -591,31 +594,32 @@ The backplane has its own +5V input for cards that need more current; see
 
 ## Parts List
 
-| Part                 | Qty | Type                         | Job                                         |
-|----------------------|-----|------------------------------|---------------------------------------------|
-| W65C02S              | 1   | CPU                          |                                             |
-| AS6C4008-55PCN       | 1   | 512K SRAM                    | Main memory                                 |
-| SST39SF040-70-4C-PHE | 1   | 512K flash                   | ROM                                         |
-| 74HC138              | 1   | 3-to-8 line decoder          | `/SLOT_EN`                                  |
-| 74HC688              | 1   | 8-bit comparator             | `/SYS_REG`                                  |
-| 74HC00               | 1   | Quad 2-input NAND gate       | `/MEM_WE`, `/MEM_OE`, `/RAM_CE`, `/ROM_CE`  |
-| 74HC32               | 1   | Quad 2-input OR gate         | System register enables, data buffer `DIR`  |
-| 74HC04               | 1   | Hex inverter                 | `NOT R/W`, `RAM/ROM`, bit 7 (×2), `SYS_REG` |
-| 74HC139              | 1   | Dual 2-to-4 line decoder     | System register selects                     |
-| 74HC273              | 3   | Octal D flip-flop with clear | Window 1, window 2 and POST registers       |
-| 74HC541              | 5   | Octal buffer, 3-state        | Window register readback (2), bus (3)       |
-| 74HC245              | 1   | Octal bus transceiver        | Expansion data bus                          |
-| 74HC153              | 3   | Dual 4-to-1 data selector    | PA14-PA18 and `ROM/RAM`                     |
-| NE555 (or TLC555)    | 1   | Timer                        | Power-on and push-button reset              |
-| Oscillator           | 1   | 1 MHz                        | CPU clock                                   |
-| 3.3K resistors       | 4   | Pull-ups                     | `/RESET`, `/IRQ`, `/NMI`, RDY               |
-| LEDs                 | 10  | High efficiency              | Power, reset, POST (8)                      |
-| 1.5K resistors       | 10  | LED current limit            | One per LED                                 |
-| 2x20 header          | 1   | 0.1" pin header              | Expansion connector                         |
-| 5V regulator         | 1   | TO-220 pinout                | See [Power Supply](#power-supply)           |
-| 1N5817               | 1   | Schottky diode               | Reverse-polarity protection                 |
-| 22µF polymer         | 2   | Radial, 25V or more          | Regulator input and output                  |
-| Barrel jack          | 1   | 5.5/2.1 mm                   | Power input                                 |
+| Part                 | Qty  | Type                         | Job                                         |
+|----------------------|------|------------------------------|---------------------------------------------|
+| W65C02S              | 1    | CPU                          |                                             |
+| AS6C4008-55PCN       | 1    | 512K SRAM                    | Main memory                                 |
+| SST39SF040-70-4C-PHE | 1    | 512K flash                   | ROM                                         |
+| 74HC138              | 1    | 3-to-8 line decoder          | `/SLOT_EN`                                  |
+| 74HC688              | 1    | 8-bit comparator             | `/SYS_REG`                                  |
+| 74HC00               | 1    | Quad 2-input NAND gate       | `/MEM_WE`, `/MEM_OE`, `/RAM_CE`, `/ROM_CE`  |
+| 74HC32               | 1    | Quad 2-input OR gate         | System register enables, data buffer `DIR`  |
+| 74HC04               | 1    | Hex inverter                 | `NOT R/W`, `RAM/ROM`, bit 7 (×2), `SYS_REG` |
+| 74HC139              | 1    | Dual 2-to-4 line decoder     | System register selects                     |
+| 74HC273              | 3    | Octal D flip-flop with clear | Window 1, window 2 and POST registers       |
+| 74HC541              | 5    | Octal buffer, 3-state        | Window register readback (2), bus (3)       |
+| 74HC245              | 1    | Octal bus transceiver        | Expansion data bus                          |
+| 74HC153              | 3    | Dual 4-to-1 data selector    | PA14-PA18 and `ROM/RAM`                     |
+| NE555 (or TLC555)    | 1    | Timer                        | Power-on and push-button reset              |
+| Oscillator           | 1    | 1 MHz, enable on pin 1       | CPU clock                                   |
+| 3.3K resistors       | 4    | Pull-ups                     | `/RESET`, `/IRQ`, `/NMI`, RDY               |
+| LEDs                 | 10   | High efficiency              | Power, reset, POST (8)                      |
+| 1.5K resistors       | 10   | LED current limit            | One per LED                                 |
+| 2x20 box header      | 1    | Shrouded, keyed              | Expansion connector                         |
+| 0.1µF ceramic        | 1/IC | Bypass capacitor             | One at each IC's power pins                 |
+| 5V regulator         | 1    | TO-220 pinout                | See [Power Supply](#power-supply)           |
+| 1N5817               | 1    | Schottky diode               | Reverse-polarity protection                 |
+| 22µF polymer         | 2    | Radial, 25V or more          | Regulator input and output                  |
+| Barrel jack          | 1    | 5.5/2.1 mm                   | Power input                                 |
 
 Backplane and cards:
 
@@ -623,7 +627,8 @@ Backplane and cards:
 |--------------------|-----|----------------------|------------------------------------|
 | 74HC154            | 2   | 4-to-16 line decoder | `/FWn` and `/SLOTn`                |
 | 10K resistors      | 8   | Pull-ups             | D0-D7                              |
-| 2x20 socket        | 1   | 0.1" socket          | Expansion connector                |
+| 2x20 box header    | 1   | Shrouded, keyed      | Expansion connector                |
+| 40-pin IDC cable   | 1   | Female-female ribbon | Main board to backplane            |
 | W65C51N (or R6551) | 2   | ACIA                 | Slot 1 and 2 cards                 |
 | W65C22N            | 1   | VIA                  | Slot 3 card                        |
 | Oscillators        | 2   | 1.8432 MHz           | ACIA baud clock, one per ACIA card |
