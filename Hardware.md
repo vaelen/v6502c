@@ -162,7 +162,8 @@ carries the buffered system bus plus `/SLOT_EN`; the backplane builds the slot
 selects itself. Each board has a shrouded, keyed 2x20 box header, and a
 standard 40-pin female-to-female IDC ribbon cable (the kind used for Raspberry
 Pi GPIO) joins them, so the boards can be stacked. Keep the cable under about
-15 cm.
+15 cm. Both boards are 160 × 100 mm (Eurocard), with mounting holes in the
+same places so they stack on standoffs.
 
 | Pin | Signal        | Pin | Signal        |
 |-----|---------------|-----|---------------|
@@ -540,7 +541,7 @@ GND --+-------------------+-------- 555 pin 1 (GND)
 - A read from `$C002` returns whatever is left on the data bus. The '139
   decodes only A1-A0, so the register also answers at `$C006`, `$C00A` and
   `$C00E`; software uses `$C002`.
-- Use high-efficiency LEDs at about 2 mA, around 1.5K for red or green. Eight
+- Use high-efficiency LEDs at about 2.5 mA, around 1.2K for red or green. Eight
   '273 outputs at that current stay well inside the 74HC package limit.
 - A two-digit hex POST display would need hex-to-7-segment decoders, which are
   all obsolete, or a microcontroller. The expansion bus carries everything
@@ -613,7 +614,7 @@ The backplane has its own +5V input for cards that need more current; see
 | Oscillator           | 1    | 1 MHz, enable on pin 1       | CPU clock                                   |
 | 3.3K resistors       | 4    | Pull-ups                     | `/RESET`, `/IRQ`, `/NMI`, RDY               |
 | LEDs                 | 10   | High efficiency              | Power, reset, POST (8)                      |
-| 1.5K resistors       | 10   | LED current limit            | One per LED                                 |
+| 1.2K resistors       | 10   | LED current limit            | One per LED                                 |
 | 2x20 box header      | 1    | Shrouded, keyed              | Expansion connector                         |
 | 0.1µF ceramic        | 1/IC | Bypass capacitor             | One at each IC's power pins                 |
 | 5V regulator         | 1    | TO-220 pinout                | See [Power Supply](#power-supply)           |
