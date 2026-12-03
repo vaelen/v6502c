@@ -4978,7 +4978,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Dsub:DSUB-9_Pins_Horizontal_P2.77x2.84mm_EdgePinOffset4.94mm_Housed_MountingHolesOffset4.94mm"
+		(property "Footprint" "Connector_Dsub:DSUB-9_Pins_Horizontal_P2.77x2.84mm_EdgePinOffset7.70mm_Housed_MountingHolesOffset9.12mm"
 			(at 261.62 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -7357,7 +7357,7 @@
 			(uuid "46370b64-17cb-4391-be0f-b2c73693763c")
 		)
 		(pin "5"
-			(uuid "2f134785-5296-4665-a787-4084b628794f")
+			(uuid "2f134785-5296-4665-a787-4084b6287950")
 		)
 		(pin "4"
 			(uuid "9c36ef11-1cf7-4173-823f-42dd2871946f")
@@ -7366,13 +7366,13 @@
 			(uuid "216b7e03-2280-47d5-b4a8-baeee4019ba3")
 		)
 		(pin "6"
-			(uuid "2db9d058-4ad5-446b-9993-0d3e01212fc2")
+			(uuid "2db9d058-4ad5-446b-9993-0d3e01212fc3")
 		)
 		(pin "2"
-			(uuid "6afb37ff-972c-4b4a-ad18-f2c168c26cd4")
+			(uuid "6afb37ff-972c-4b4a-ad18-f2c168c26cd5")
 		)
 		(pin "1"
-			(uuid "608ff6b8-d0e5-43db-9cb4-a2a3e777d514")
+			(uuid "608ff6b8-d0e5-43db-9cb4-a2a3e777d515")
 		)
 		(pin "7"
 			(uuid "3592d4c1-24be-4ba6-bce4-d292ed2b9a7c")
@@ -8223,28 +8223,28 @@
 			)
 		)
 		(pin "8"
-			(uuid "46370b64-17cb-4391-be0f-b2c73693763c")
+			(uuid "46370b64-17cb-4391-be0f-b2c73693763d")
 		)
 		(pin "5"
 			(uuid "df35078c-55c1-4c15-a612-9c30f9d2ee46")
 		)
 		(pin "4"
-			(uuid "2bfe9697-ec69-4f37-97be-514e4f837152")
+			(uuid "2bfe9697-ec69-4f37-97be-514e4f837153")
 		)
 		(pin "3"
-			(uuid "884d0e96-b597-43e6-b871-e670ad8796a5")
+			(uuid "884d0e96-b597-43e6-b871-e670ad8796a6")
 		)
 		(pin "6"
 			(uuid "e29a7ff6-2f32-454c-af23-e6c209a1a66b")
 		)
 		(pin "2"
-			(uuid "6afb37ff-972c-4b4a-ad18-f2c168c26cd4")
+			(uuid "6afb37ff-972c-4b4a-ad18-f2c168c26cd6")
 		)
 		(pin "1"
-			(uuid "608ff6b8-d0e5-43db-9cb4-a2a3e777d514")
+			(uuid "608ff6b8-d0e5-43db-9cb4-a2a3e777d516")
 		)
 		(pin "7"
-			(uuid "3592d4c1-24be-4ba6-bce4-d292ed2b9a7c")
+			(uuid "3592d4c1-24be-4ba6-bce4-d292ed2b9a7d")
 		)
 		(instances
 			(project "serial_card"
@@ -9119,19 +9119,19 @@
 			)
 		)
 		(pin "8"
-			(uuid "46370b64-17cb-4391-be0f-b2c73693763c")
+			(uuid "46370b64-17cb-4391-be0f-b2c73693763e")
 		)
 		(pin "5"
-			(uuid "2f134785-5296-4665-a787-4084b628794f")
+			(uuid "2f134785-5296-4665-a787-4084b6287951")
 		)
 		(pin "4"
-			(uuid "2bfe9697-ec69-4f37-97be-514e4f837152")
+			(uuid "2bfe9697-ec69-4f37-97be-514e4f837154")
 		)
 		(pin "3"
-			(uuid "884d0e96-b597-43e6-b871-e670ad8796a5")
+			(uuid "884d0e96-b597-43e6-b871-e670ad8796a7")
 		)
 		(pin "6"
-			(uuid "2db9d058-4ad5-446b-9993-0d3e01212fc2")
+			(uuid "2db9d058-4ad5-446b-9993-0d3e01212fc4")
 		)
 		(pin "2"
 			(uuid "54ada3be-26da-4595-9f1b-8b29bebdd168")
@@ -9140,7 +9140,7 @@
 			(uuid "cf7fa5ca-2cdb-4bcc-b775-1776107aea0f")
 		)
 		(pin "7"
-			(uuid "3592d4c1-24be-4ba6-bce4-d292ed2b9a7c")
+			(uuid "3592d4c1-24be-4ba6-bce4-d292ed2b9a7e")
 		)
 		(instances
 			(project "serial_card"
@@ -9189,7 +9189,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x09_P2.54mm_Vertical"
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x09_P2.54mm_Horizontal"
 			(at 250.19 129.54 0)
 			(hide yes)
 			(show_name no)
