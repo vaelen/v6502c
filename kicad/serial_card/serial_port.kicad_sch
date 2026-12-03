@@ -5055,6 +5055,110 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R_Pack04_SIP_Split")
+		(at 71.12 85.09 0)
+		(unit 4)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "0c370a4c-775e-45ce-b0ce-de0808705a2a")
+		(property "Reference" "RN1"
+			(at 73.66 83.8199 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1KΩ"
+			(at 73.66 86.3599 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Array_SIP8"
+			(at 69.088 85.09 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.vishay.com/docs/31509/csc.pdf"
+			(at 71.12 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "4 resistor network, parallel topology, SIP package, split"
+			(at 71.12 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "8"
+			(uuid "b6216e7f-4ebc-49c1-88c6-6b983d87d4c8")
+		)
+		(pin "5"
+			(uuid "2f134785-5296-4665-a787-4084b628794f")
+		)
+		(pin "4"
+			(uuid "2bfe9697-ec69-4f37-97be-514e4f837152")
+		)
+		(pin "3"
+			(uuid "884d0e96-b597-43e6-b871-e670ad8796a5")
+		)
+		(pin "6"
+			(uuid "2db9d058-4ad5-446b-9993-0d3e01212fc2")
+		)
+		(pin "2"
+			(uuid "6afb37ff-972c-4b4a-ad18-f2c168c26cd4")
+		)
+		(pin "1"
+			(uuid "608ff6b8-d0e5-43db-9cb4-a2a3e777d514")
+		)
+		(pin "7"
+			(uuid "014689b9-0155-4793-bfe2-1cdb7ea3f755")
+		)
+		(instances
+			(project "serial_card"
+				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/5af2911f-43aa-45f5-b3e3-631993485df8"
+					(reference "RN3")
+					(unit 4)
+				)
+				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/e6731e8d-b33e-4345-803c-2fef256ace0c"
+					(reference "RN1")
+					(unit 4)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:+5V")
 		(at 80.01 64.77 90)
 		(mirror x)
@@ -5512,110 +5616,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R_Pack04_SIP_Split")
-		(at 158.75 99.06 0)
-		(unit 4)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "333a0f24-2ed2-4f41-8bbe-01f6e36994be")
-		(property "Reference" "RN1"
-			(at 161.29 97.7899 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "1KΩ"
-			(at 161.29 100.3299 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_THT:R_Array_SIP8"
-			(at 156.718 99.06 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "http://www.vishay.com/docs/31509/csc.pdf"
-			(at 158.75 99.06 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "4 resistor network, parallel topology, SIP package, split"
-			(at 158.75 99.06 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "8"
-			(uuid "5e2c7f88-cd63-4da3-993a-903449e23701")
-		)
-		(pin "5"
-			(uuid "2f134785-5296-4665-a787-4084b628794f")
-		)
-		(pin "4"
-			(uuid "2bfe9697-ec69-4f37-97be-514e4f837152")
-		)
-		(pin "3"
-			(uuid "884d0e96-b597-43e6-b871-e670ad8796a5")
-		)
-		(pin "6"
-			(uuid "2db9d058-4ad5-446b-9993-0d3e01212fc2")
-		)
-		(pin "2"
-			(uuid "6afb37ff-972c-4b4a-ad18-f2c168c26cd4")
-		)
-		(pin "1"
-			(uuid "608ff6b8-d0e5-43db-9cb4-a2a3e777d514")
-		)
-		(pin "7"
-			(uuid "33048bb3-872f-4262-afb6-49054c96b3af")
-		)
-		(instances
-			(project "serial_card"
-				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/5af2911f-43aa-45f5-b3e3-631993485df8"
-					(reference "RN3")
-					(unit 4)
-				)
-				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/e6731e8d-b33e-4345-803c-2fef256ace0c"
-					(reference "RN1")
-					(unit 4)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:+5V")
 		(at 226.06 124.46 90)
 		(unit 1)
@@ -5862,110 +5862,6 @@
 				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/e6731e8d-b33e-4345-803c-2fef256ace0c"
 					(reference "C7")
 					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R_Pack04_SIP_Split")
-		(at 148.59 99.06 0)
-		(unit 3)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "4d85873d-c1b9-44a7-b9a1-3b058c8fd304")
-		(property "Reference" "RN1"
-			(at 151.13 97.7899 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "1KΩ"
-			(at 151.13 100.3299 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_THT:R_Array_SIP8"
-			(at 146.558 99.06 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "http://www.vishay.com/docs/31509/csc.pdf"
-			(at 148.59 99.06 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "4 resistor network, parallel topology, SIP package, split"
-			(at 148.59 99.06 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "8"
-			(uuid "46370b64-17cb-4391-be0f-b2c73693763c")
-		)
-		(pin "5"
-			(uuid "98ffa6b0-9618-482a-a56d-a282c18e1620")
-		)
-		(pin "4"
-			(uuid "2bfe9697-ec69-4f37-97be-514e4f837152")
-		)
-		(pin "3"
-			(uuid "884d0e96-b597-43e6-b871-e670ad8796a5")
-		)
-		(pin "6"
-			(uuid "c2cea44a-019e-469f-b311-2d4e4b4d2f02")
-		)
-		(pin "2"
-			(uuid "6afb37ff-972c-4b4a-ad18-f2c168c26cd4")
-		)
-		(pin "1"
-			(uuid "608ff6b8-d0e5-43db-9cb4-a2a3e777d514")
-		)
-		(pin "7"
-			(uuid "3592d4c1-24be-4ba6-bce4-d292ed2b9a7c")
-		)
-		(instances
-			(project "serial_card"
-				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/5af2911f-43aa-45f5-b3e3-631993485df8"
-					(reference "RN3")
-					(unit 3)
-				)
-				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/e6731e8d-b33e-4345-803c-2fef256ace0c"
-					(reference "RN1")
-					(unit 3)
 				)
 			)
 		)
@@ -7391,6 +7287,110 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R_Pack04_SIP_Split")
+		(at 158.75 99.06 0)
+		(unit 2)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "9d100725-fb7a-47a6-995d-5590c1876db7")
+		(property "Reference" "RN1"
+			(at 161.29 97.7899 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1KΩ"
+			(at 161.29 100.3299 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Array_SIP8"
+			(at 156.718 99.06 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.vishay.com/docs/31509/csc.pdf"
+			(at 158.75 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "4 resistor network, parallel topology, SIP package, split"
+			(at 158.75 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "8"
+			(uuid "46370b64-17cb-4391-be0f-b2c73693763c")
+		)
+		(pin "5"
+			(uuid "2f134785-5296-4665-a787-4084b628794f")
+		)
+		(pin "4"
+			(uuid "9c36ef11-1cf7-4173-823f-42dd2871946f")
+		)
+		(pin "3"
+			(uuid "216b7e03-2280-47d5-b4a8-baeee4019ba3")
+		)
+		(pin "6"
+			(uuid "2db9d058-4ad5-446b-9993-0d3e01212fc2")
+		)
+		(pin "2"
+			(uuid "6afb37ff-972c-4b4a-ad18-f2c168c26cd4")
+		)
+		(pin "1"
+			(uuid "608ff6b8-d0e5-43db-9cb4-a2a3e777d514")
+		)
+		(pin "7"
+			(uuid "3592d4c1-24be-4ba6-bce4-d292ed2b9a7c")
+		)
+		(instances
+			(project "serial_card"
+				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/5af2911f-43aa-45f5-b3e3-631993485df8"
+					(reference "RN3")
+					(unit 2)
+				)
+				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/e6731e8d-b33e-4345-803c-2fef256ace0c"
+					(reference "RN1")
+					(unit 2)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:+5V")
 		(at 134.62 39.37 0)
 		(unit 1)
@@ -7722,110 +7722,6 @@
 				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/e6731e8d-b33e-4345-803c-2fef256ace0c"
 					(reference "#PWR020")
 					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R_Pack04_SIP_Split")
-		(at 71.12 85.09 0)
-		(unit 2)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "ab53bdf3-6c6d-4c0e-81a3-7f7fcffdf869")
-		(property "Reference" "RN1"
-			(at 73.66 83.8199 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "1KΩ"
-			(at 73.66 86.3599 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_THT:R_Array_SIP8"
-			(at 69.088 85.09 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "http://www.vishay.com/docs/31509/csc.pdf"
-			(at 71.12 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "4 resistor network, parallel topology, SIP package, split"
-			(at 71.12 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "8"
-			(uuid "46370b64-17cb-4391-be0f-b2c73693763c")
-		)
-		(pin "5"
-			(uuid "2f134785-5296-4665-a787-4084b628794f")
-		)
-		(pin "4"
-			(uuid "e4332bcc-de7d-4b94-bbeb-178651d910f6")
-		)
-		(pin "3"
-			(uuid "2c842880-7ee9-4884-ba5b-c54863800761")
-		)
-		(pin "6"
-			(uuid "2db9d058-4ad5-446b-9993-0d3e01212fc2")
-		)
-		(pin "2"
-			(uuid "6afb37ff-972c-4b4a-ad18-f2c168c26cd4")
-		)
-		(pin "1"
-			(uuid "608ff6b8-d0e5-43db-9cb4-a2a3e777d514")
-		)
-		(pin "7"
-			(uuid "3592d4c1-24be-4ba6-bce4-d292ed2b9a7c")
-		)
-		(instances
-			(project "serial_card"
-				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/5af2911f-43aa-45f5-b3e3-631993485df8"
-					(reference "RN3")
-					(unit 2)
-				)
-				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/e6731e8d-b33e-4345-803c-2fef256ace0c"
-					(reference "RN1")
-					(unit 2)
 				)
 			)
 		)
@@ -8260,6 +8156,110 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R_Pack04_SIP_Split")
+		(at 59.69 85.09 0)
+		(unit 3)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "c35e9eac-da7b-47e0-8f76-72b6c4128e3c")
+		(property "Reference" "RN1"
+			(at 62.23 83.8199 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1KΩ"
+			(at 62.23 86.3599 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Array_SIP8"
+			(at 57.658 85.09 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.vishay.com/docs/31509/csc.pdf"
+			(at 59.69 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "4 resistor network, parallel topology, SIP package, split"
+			(at 59.69 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "8"
+			(uuid "46370b64-17cb-4391-be0f-b2c73693763c")
+		)
+		(pin "5"
+			(uuid "df35078c-55c1-4c15-a612-9c30f9d2ee46")
+		)
+		(pin "4"
+			(uuid "2bfe9697-ec69-4f37-97be-514e4f837152")
+		)
+		(pin "3"
+			(uuid "884d0e96-b597-43e6-b871-e670ad8796a5")
+		)
+		(pin "6"
+			(uuid "e29a7ff6-2f32-454c-af23-e6c209a1a66b")
+		)
+		(pin "2"
+			(uuid "6afb37ff-972c-4b4a-ad18-f2c168c26cd4")
+		)
+		(pin "1"
+			(uuid "608ff6b8-d0e5-43db-9cb4-a2a3e777d514")
+		)
+		(pin "7"
+			(uuid "3592d4c1-24be-4ba6-bce4-d292ed2b9a7c")
+		)
+		(instances
+			(project "serial_card"
+				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/5af2911f-43aa-45f5-b3e3-631993485df8"
+					(reference "RN3")
+					(unit 3)
+				)
+				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/e6731e8d-b33e-4345-803c-2fef256ace0c"
+					(reference "RN1")
+					(unit 3)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 129.54 90.17 90)
 		(unit 1)
@@ -8508,110 +8508,6 @@
 				)
 				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/e6731e8d-b33e-4345-803c-2fef256ace0c"
 					(reference "C3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R_Pack04_SIP_Split")
-		(at 59.69 85.09 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "e16f2434-f135-4961-8e95-a64ef5d35588")
-		(property "Reference" "RN1"
-			(at 62.23 83.8199 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "1KΩ"
-			(at 62.23 86.3599 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_THT:R_Array_SIP8"
-			(at 57.658 85.09 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "http://www.vishay.com/docs/31509/csc.pdf"
-			(at 59.69 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "4 resistor network, parallel topology, SIP package, split"
-			(at 59.69 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "8"
-			(uuid "46370b64-17cb-4391-be0f-b2c73693763c")
-		)
-		(pin "5"
-			(uuid "2f134785-5296-4665-a787-4084b628794f")
-		)
-		(pin "4"
-			(uuid "2bfe9697-ec69-4f37-97be-514e4f837152")
-		)
-		(pin "3"
-			(uuid "884d0e96-b597-43e6-b871-e670ad8796a5")
-		)
-		(pin "6"
-			(uuid "2db9d058-4ad5-446b-9993-0d3e01212fc2")
-		)
-		(pin "2"
-			(uuid "8b2e3e9f-4d00-4327-b029-0c50cdff5705")
-		)
-		(pin "1"
-			(uuid "3c0b56bb-dfbf-46dc-a59e-448308f6c9e0")
-		)
-		(pin "7"
-			(uuid "3592d4c1-24be-4ba6-bce4-d292ed2b9a7c")
-		)
-		(instances
-			(project "serial_card"
-				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/5af2911f-43aa-45f5-b3e3-631993485df8"
-					(reference "RN3")
-					(unit 1)
-				)
-				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/e6731e8d-b33e-4345-803c-2fef256ace0c"
-					(reference "RN1")
 					(unit 1)
 				)
 			)
@@ -9156,6 +9052,110 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R_Pack04_SIP_Split")
+		(at 148.59 99.06 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "fb7c37c7-d989-4a5d-b941-bb60635412aa")
+		(property "Reference" "RN1"
+			(at 151.13 97.7899 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1KΩ"
+			(at 151.13 100.3299 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Array_SIP8"
+			(at 146.558 99.06 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "http://www.vishay.com/docs/31509/csc.pdf"
+			(at 148.59 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "4 resistor network, parallel topology, SIP package, split"
+			(at 148.59 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "8"
+			(uuid "46370b64-17cb-4391-be0f-b2c73693763c")
+		)
+		(pin "5"
+			(uuid "2f134785-5296-4665-a787-4084b628794f")
+		)
+		(pin "4"
+			(uuid "2bfe9697-ec69-4f37-97be-514e4f837152")
+		)
+		(pin "3"
+			(uuid "884d0e96-b597-43e6-b871-e670ad8796a5")
+		)
+		(pin "6"
+			(uuid "2db9d058-4ad5-446b-9993-0d3e01212fc2")
+		)
+		(pin "2"
+			(uuid "54ada3be-26da-4595-9f1b-8b29bebdd168")
+		)
+		(pin "1"
+			(uuid "cf7fa5ca-2cdb-4bcc-b775-1776107aea0f")
+		)
+		(pin "7"
+			(uuid "3592d4c1-24be-4ba6-bce4-d292ed2b9a7c")
+		)
+		(instances
+			(project "serial_card"
+				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/5af2911f-43aa-45f5-b3e3-631993485df8"
+					(reference "RN3")
+					(unit 1)
+				)
+				(path "/2cb9614c-502d-4729-8472-799e8f1dd9a3/e6731e8d-b33e-4345-803c-2fef256ace0c"
+					(reference "RN1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Connector_Generic:Conn_01x09")
 		(at 250.19 129.54 0)
 		(unit 1)
@@ -9178,7 +9178,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "Serial"
+		(property "Value" "UART"
 			(at 252.73 130.8099 0)
 			(show_name no)
 			(do_not_autoplace no)
