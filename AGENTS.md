@@ -101,9 +101,9 @@ Slots (Apple II-style; slot *n* = registers `$C0n0` + firmware `$Cn00`):
 | Slot | Device                                                  |
 |------|---------------------------------------------------------|
 | —    | System registers (`$C000-$C00F`): `$C000`/`$C001` banks |
-| 1    | ACIA #1 — console (decodes `$C010-$C013`)               |
-| 2    | ACIA #2 — present but disconnected (`$C020-$C023`)      |
-| 3    | VIA — ports, two timers, IRQ (`$C030-$C03F`)            |
+| 1    | Serial card: ACIA #1 console `$C010`, ACIA #2 `$C014`   |
+| 2    | VIA — ports, two timers, IRQ (`$C020-$C02F`)            |
+| 3    | Empty                                                   |
 | 4    | File I/O device — BASIC `LOAD`/`SAVE` (`$C040-$C04F`)   |
 | 5-F  | Empty; available for custom devices                     |
 
@@ -157,7 +157,7 @@ supplies firmware.
 - `tests/cputest.c` — 32 instruction/flag/interrupt/BCD tests
 - `tests/devtest.c` — 27 ACIA, VIA, and file I/O device tests
 - `tests/addrtest.c` — 30 address-range list tests
-- `tests/vmtest.c` — 25 memory map, bank register, and flash tests
+- `tests/vmtest.c` — 26 memory map, bank register, and flash tests
 
 Color-coded pass/fail output. `make test` runs all four.
 

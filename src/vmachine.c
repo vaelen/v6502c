@@ -159,6 +159,12 @@ static bool is_slot_space(address a) {
   return a >= 0xC000 && a <= 0xCFFF;
 }
 
+/* The serial card in slot 1: ACIA #1 at $C010 and ACIA #2 at $C014,
+   each repeated 8 bytes higher. */
+static acia_t *slot1_acia(vmachine_t *machine, address a) {
+  return (a & 0x04) ? machine->acia2 : machine->acia1;
+}
+
 /* System registers (bank control): $C000-$C00F. */
 static byte bank_read(vmachine_t *machine, byte reg) {
   switch (reg) {
@@ -184,16 +190,12 @@ byte machine_read(vmachine_t *machine, address a) {
     if ((a & 0xFFF0) == 0xC000) {
       return bank_read(machine, (byte)(a & 0x0F));
     }
-    /* ACIA #1: $C010-$C013 */
-    if (a >= 0xC010 && a <= 0xC013) {
-      return acia_read(machine->acia1, (byte)(a & 0x03));
+    /* Slot 1, serial card: A2 selects the ACIA, A3 is not decoded */
+    if ((a & 0xFFF0) == 0xC010) {
+      return acia_read(slot1_acia(machine, a), (byte)(a & 0x03));
     }
-    /* ACIA #2: $C020-$C023 */
-    if (a >= 0xC020 && a <= 0xC023) {
-      return acia_read(machine->acia2, (byte)(a & 0x03));
-    }
-    /* VIA: $C030-$C03F */
-    if (a >= 0xC030 && a <= 0xC03F) {
+    /* VIA: $C020-$C02F */
+    if ((a & 0xFFF0) == 0xC020) {
       return via_read(machine->via, (byte)(a & 0x0F));
     }
     /* File I/O: $C040-$C04F */
@@ -215,16 +217,12 @@ void machine_write(vmachine_t *machine, address a, byte b) {
     if ((a & 0xFFF0) == 0xC000) {
       bank_write(machine, (byte)(a & 0x0F), b);
     }
-    /* ACIA #1: $C010-$C013 */
-    else if (a >= 0xC010 && a <= 0xC013) {
-      acia_write(machine->acia1, (byte)(a & 0x03), b);
+    /* Slot 1, serial card: A2 selects the ACIA, A3 is not decoded */
+    else if ((a & 0xFFF0) == 0xC010) {
+      acia_write(slot1_acia(machine, a), (byte)(a & 0x03), b);
     }
-    /* ACIA #2: $C020-$C023 */
-    else if (a >= 0xC020 && a <= 0xC023) {
-      acia_write(machine->acia2, (byte)(a & 0x03), b);
-    }
-    /* VIA: $C030-$C03F */
-    else if (a >= 0xC030 && a <= 0xC03F) {
+    /* VIA: $C020-$C02F */
+    else if ((a & 0xFFF0) == 0xC020) {
       via_write(machine->via, (byte)(a & 0x0F), b);
     }
     /* File I/O: $C040-$C04F */

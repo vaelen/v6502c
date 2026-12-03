@@ -203,9 +203,9 @@ the Apple II slot design. A device in slot *n* owns the register window
 | Slot  | Registers     | Firmware      | Device                    |
 |-------|---------------|---------------|---------------------------|
 | —     | `$C000-$C00F` | (none)        | System registers (banks)  |
-| 1     | `$C010-$C01F` | `$C100-$C1FF` | 6551 ACIA, console        |
-| 2     | `$C020-$C02F` | `$C200-$C2FF` | 6551 ACIA, not connected  |
-| 3     | `$C030-$C03F` | `$C300-$C3FF` | 6522 VIA                  |
+| 1     | `$C010-$C01F` | `$C100-$C1FF` | Two 6551 ACIAs (serial)   |
+| 2     | `$C020-$C02F` | `$C200-$C2FF` | 6522 VIA                  |
+| 3     | `$C030-$C03F` | `$C300-$C3FF` | Empty                     |
 | 4     | `$C040-$C04F` | `$C400-$C4FF` | File I/O device           |
 | 5-F   | `$C050-$C0FF` | `$C500-$CFFF` | Empty                     |
 
@@ -217,9 +217,10 @@ are ignored.
 
 ### MOS 6551 ACIA
 
-Two instances. The primary at `$C010` carries the console; the secondary at
-`$C020` has no backing stream in the default build and always reports that no
-data is ready.
+Two instances, both on the serial card in slot 1. The primary at `$C010`
+carries the console; the secondary at `$C014` has no backing stream in the
+default build and always reports that no data is ready. Each ACIA's registers
+repeat 8 bytes higher (`$C018` and `$C01C`), as on the hardware.
 
 | Address | Register                                    |
 |---------|---------------------------------------------|
@@ -243,26 +244,26 @@ Status register bits:
 
 ### MOS 6522 VIA
 
-Located at `$C030-$C03F`, with two 16-bit timers and interrupt support.
+Located at `$C020-$C02F`, with two 16-bit timers and interrupt support.
 
 | Address | Register                        |
 |---------|---------------------------------|
-| `$C030` | Port B                          |
-| `$C031` | Port A                          |
-| `$C032` | Data direction B                |
-| `$C033` | Data direction A                |
-| `$C034` | Timer 1 counter low             |
-| `$C035` | Timer 1 counter high            |
-| `$C036` | Timer 1 latch low               |
-| `$C037` | Timer 1 latch high              |
-| `$C038` | Timer 2 counter low             |
-| `$C039` | Timer 2 counter high            |
-| `$C03A` | Shift register                  |
-| `$C03B` | Auxiliary control (timer modes) |
-| `$C03C` | Peripheral control              |
-| `$C03D` | Interrupt flag register         |
-| `$C03E` | Interrupt enable register       |
-| `$C03F` | Port A, no handshake            |
+| `$C020` | Port B                          |
+| `$C021` | Port A                          |
+| `$C022` | Data direction B                |
+| `$C023` | Data direction A                |
+| `$C024` | Timer 1 counter low             |
+| `$C025` | Timer 1 counter high            |
+| `$C026` | Timer 1 latch low               |
+| `$C027` | Timer 1 latch high              |
+| `$C028` | Timer 2 counter low             |
+| `$C029` | Timer 2 counter high            |
+| `$C02A` | Shift register                  |
+| `$C02B` | Auxiliary control (timer modes) |
+| `$C02C` | Peripheral control              |
+| `$C02D` | Interrupt flag register         |
+| `$C02E` | Interrupt enable register       |
+| `$C02F` | Port A, no handshake            |
 
 Timers count down once per instruction rather than once per clock cycle, since
 the emulator is not cycle-accurate.

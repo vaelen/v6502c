@@ -28,11 +28,12 @@ but uses its own addresses, its own banking scheme, and no video hardware.
                      | Slot decode |<===================================+
                      | /SLOTn /FWn |
                      +-------------+
-                       |       |       |
-                   +-------+-------+-------+
-                   | Slot1 | Slot2 | Slot3 | ...
-                   | ACIA  | ACIA  | VIA   |
-                   +-------+-------+-------+
+                       |        |
+                   +--------+-------+
+                   | Slot1  | Slot2 | ...
+                   | Serial | VIA   |
+                   | 2 ACIA |       |
+                   +--------+-------+
 ```
 
 The main board has no slots of its own. Every slot device, including the ACIAs
@@ -73,13 +74,14 @@ I/O page itself.
 | Slot | Registers     | Firmware      | Device                          |
 |------|---------------|---------------|---------------------------------|
 | —    | `$C000-$C00F` | (none)        | System registers (main board)   |
-| 1    | `$C010-$C01F` | `$C100-$C1FF` | 6551 ACIA #1, console           |
-| 2    | `$C020-$C02F` | `$C200-$C2FF` | 6551 ACIA #2                    |
-| 3    | `$C030-$C03F` | `$C300-$C3FF` | 6522 VIA                        |
+| 1    | `$C010-$C01F` | `$C100-$C1FF` | Serial card: two 6551 ACIAs     |
+| 2    | `$C020-$C02F` | `$C200-$C2FF` | 6522 VIA                        |
+| 3    | `$C030-$C03F` | `$C300-$C3FF` | RTC card (planned)              |
 | 4    | `$C040-$C04F` | `$C400-$C4FF` | File I/O device (emulator only) |
 | 5-F  | `$C050-$C0FF` | `$C500-$CFFF` | Empty                           |
 
-None of the current devices supply firmware. Any address in `$C000-$CFFF` that
+The serial card has a firmware EEPROM, but no firmware has been written for it
+yet; no other device supplies firmware. Any address in `$C000-$CFFF` that
 no device decodes is reserved. On hardware, a read from an empty slot returns
 `$FF` (the backplane pulls the data bus up); a read from `$C002-$C00F` returns
 whatever is left on the data bus.
@@ -433,26 +435,51 @@ programming or erasing. The flash's 4K sectors line up with `$D000`, `$E000` and
 
 ## Devices
 
-### 6551 ACIA (slots 1 and 2)
+### Serial Card (slot 1)
 
-The W65C51N is the current part. Both ACIAs are wired the same way:
+The serial card carries two W65C51N ACIAs, each with its own port. A2 picks the
+ACIA and A3 is not decoded, so each ACIA's four registers appear twice:
 
-| Pin            | Connection                                         |
-|----------------|----------------------------------------------------|
-| CS0            | +5V                                                |
-| `/CS1`         | `/SLOT1` or `/SLOT2`                               |
-| RS0, RS1       | A0, A1                                             |
-| R/W            | CPU                                                |
-| PHI2           | `CLK`                                              |
-| `/RES`         | `/RESET`                                           |
-| `/IRQ`         | System `/IRQ` (open-drain)                         |
-| XTLI           | 1.8432 MHz oscillator on the card                  |
-| `/CTS`         | GND (the transmitter is disabled while it is high) |
-| `/DCD`, `/DSR` | GND                                                |
-| TxD, RxD       | 5V TTL USB-serial adapter                          |
+| ACIA | Registers                    | Use     |
+|------|------------------------------|---------|
+| #1   | `$C010-$C013`, `$C018-$C01B` | Console |
+| #2   | `$C014-$C017`, `$C01C-$C01F` | Spare   |
 
-The ACIA decodes only A0-A1, so its four registers repeat four times through
-its 16-byte window.
+Both ACIAs are wired the same way except for CS0:
+
+| Pin            | Connection                                          |
+|----------------|-----------------------------------------------------|
+| CS0            | NOT A2 (ACIA #1), A2 (ACIA #2)                      |
+| `/CS1`         | `/SLOT1`                                            |
+| RS0, RS1       | A0, A1                                              |
+| R/W            | CPU                                                 |
+| PHI2           | `CLK`                                               |
+| `/RES`         | `/RESET`                                            |
+| `/IRQ`         | System `/IRQ` (open-drain)                          |
+| XTAL1          | 1.8432 MHz oscillator; XTAL2 and RxC not connected  |
+| Modem signals  | TxD, RxD, `/RTS`, `/CTS`, `/DTR`, `/DSR`, `/DCD`    |
+
+Each port has two connectors, and either can be used:
+
+- **DE9 plug**, wired as DTE like a PC serial port, through two MAX232s. It
+  carries every modem signal above; RI (pin 9) is not connected. Use a
+  null-modem cable to reach a PC or USB-serial adapter.
+- **9-pin TTL header** for a USB-TTL adapter. Pins 1-6 match an FTDI cable
+  (GND, `/RTS`, VCC, RxD, TxD, `/CTS`); pins 7-9 are `/DTR`, `/DSR` and `/DCD`.
+  VCC goes through a jumper, so the card and the adapter don't both drive +5V
+  unless you choose to.
+
+The MAX232 receiver outputs reach the ACIA through 1K resistors, so a device on
+the TTL header overrides them. 4.7K pull-ups from a MAX232's V+ hold the
+RS-232 CTS, DSR and DCD inputs asserted when no cable drives them. That matters
+for CTS: the ACIA's transmitter stops while `/CTS` is high, and an unplugged
+RS-232 input otherwise reads as deasserted. A connected device still controls
+all three lines.
+
+The card's firmware page, `$C100-$C1FF`, is a 28C256 (or pin-compatible
+28C64B) EEPROM programmed off the board. A0-A7 come from the bus and its other
+address lines are tied to GND; `/CE` is `/FW1`, `/OE` is NOT R/W, and `/WE` is
+tied high. Both ACIAs share the one page.
 
 **Transmit bug:** the W65C51N's status register always reports the transmit
 buffer as empty (bit 4 set), even while a byte is still being sent. The
@@ -462,12 +489,12 @@ Synertek SY6551), which reports the bit correctly, or add a delay of at least
 one character time (about 1 ms at 9600 baud) after each write. The emulator's
 ACIA reports the bit correctly.
 
-### 6522 VIA (slot 3)
+### 6522 VIA (slot 2)
 
 | Pin                        | Connection      |
 |----------------------------|-----------------|
 | CS1                        | +5V             |
-| `/CS2`                     | `/SLOT3`        |
+| `/CS2`                     | `/SLOT2`        |
 | RS0-RS3                    | A0-A3           |
 | R/W                        | CPU             |
 | PHI2                       | `CLK`           |
@@ -652,9 +679,13 @@ Backplane and cards:
 | 2x20 pin socket    | 7   | Female, vertical     | Slots 1-7                          |
 | 2x20 box header    | 1   | Right-angle, shroud  | One per card                       |
 | 40-pin IDC cable   | 1   | Female-female ribbon | Main board to backplane            |
-| W65C51N (or R6551) | 2   | ACIA                 | Slot 1 and 2 cards                 |
-| W65C22N            | 1   | VIA                  | Slot 3 card                        |
-| Oscillators        | 2   | 1.8432 MHz           | ACIA baud clock, one per ACIA card |
+| W65C51N (or R6551) | 2   | ACIA                 | Serial card                        |
+| MAX232             | 4   | RS-232 transceiver   | Serial card, two per port          |
+| 28C256 (or 28C64B) | 1   | EEPROM               | Serial card firmware               |
+| 74HC04             | 1   | Hex inverter         | Serial card selects                |
+| DE9 plug           | 2   | Male, right-angle    | Serial card ports                  |
+| Oscillators        | 2   | 1.8432 MHz           | ACIA baud clock, one per ACIA      |
+| W65C22N            | 1   | VIA                  | Slot 2 card                        |
 
 ## Emulator Differences
 
@@ -667,3 +698,5 @@ Backplane and cards:
 | VIA timers       | Count `CLK` cycles                             | Count instructions                                        |
 | ACIA status      | W65C51N transmit bug                           | Correct status                                            |
 | File I/O device  | Not built                                      | Slot 4                                                    |
+| Serial firmware  | EEPROM at `$C100-$C1FF`                        | Not implemented; reads `$FF`                              |
+| RTC card         | Planned for slot 3; not designed yet           | Not implemented; slot 3 reads `$FF`                       |

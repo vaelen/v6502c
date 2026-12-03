@@ -132,7 +132,7 @@ static void test_unmapped_slot_space(void) {
     int ok;
     setup(&m, image, sizeof(image));
     ok = machine_read(&m, 0xC003) == 0xFF &&
-         machine_read(&m, 0xC014) == 0xFF &&
+         machine_read(&m, 0xC030) == 0xFF &&
          machine_read(&m, 0xC050) == 0xFF &&
          machine_read(&m, 0xC100) == 0xFF &&
          machine_read(&m, 0xCFFF) == 0xFF;
@@ -145,6 +145,24 @@ static void test_unmapped_slot_space(void) {
          m.rom[0x0FFF] == 0xFF;
     check("unmapped slot space", ok,
           "unmapped slot space not $FF or writes leaked into memory");
+    cleanup_vmachine(&m);
+}
+
+/* Slot 1 holds two ACIAs: A2 picks one, A3 is ignored. Slot 2 holds the VIA. */
+static void test_slot_devices(void) {
+    vmachine_t m;
+    int ok;
+    setup(&m, image, sizeof(image));
+    machine_write(&m, 0xC012, 0x0B);   /* ACIA #1 command */
+    machine_write(&m, 0xC016, 0x09);   /* ACIA #2 command */
+    machine_write(&m, 0xC022, 0x5A);   /* VIA DDRB */
+    ok = machine_read(&m, 0xC012) == 0x0B &&
+         machine_read(&m, 0xC01A) == 0x0B &&
+         machine_read(&m, 0xC016) == 0x09 &&
+         machine_read(&m, 0xC01E) == 0x09 &&
+         machine_read(&m, 0xC022) == 0x5A;
+    check("slot 1 dual acia and slot 2 via", ok,
+          "ACIAs not at $C010/$C014 with A3 mirrors, or VIA not at $C020");
     cleanup_vmachine(&m);
 }
 
@@ -439,6 +457,7 @@ int main(void) {
     test_stray_rom_write_ignored();
     test_protect_blocks_ram_write();
     test_unmapped_slot_space();
+    test_slot_devices();
     test_blank_flash();
     test_chip_image();
 
