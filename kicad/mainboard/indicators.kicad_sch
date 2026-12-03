@@ -3447,28 +3447,28 @@
 			)
 		)
 		(pin "5"
-			(uuid "504432a2-e5a5-491f-9fa2-0c0348bd81f0")
+			(uuid "504432a2-e5a5-491f-9fa2-0c0348bd81f1")
 		)
 		(pin "7"
-			(uuid "17ba548e-4f32-4d1b-b47d-35cbc11bd220")
+			(uuid "17ba548e-4f32-4d1b-b47d-35cbc11bd221")
 		)
 		(pin "4"
-			(uuid "ecc2705b-9b6a-4c3b-8a11-99b5e758e294")
+			(uuid "ecc2705b-9b6a-4c3b-8a11-99b5e758e295")
 		)
 		(pin "8"
-			(uuid "2ae08362-bd64-498a-8de5-3136ad9d26fa")
+			(uuid "2ae08362-bd64-498a-8de5-3136ad9d26fb")
 		)
 		(pin "1"
-			(uuid "52b6d59a-e33a-4832-98c2-b9a9fdc1901e")
+			(uuid "52b6d59a-e33a-4832-98c2-b9a9fdc1901f")
 		)
 		(pin "2"
-			(uuid "4333125e-8b93-409a-99fe-af62e617f519")
+			(uuid "4333125e-8b93-409a-99fe-af62e617f51a")
 		)
 		(pin "6"
-			(uuid "8ec76391-3554-45f5-ab98-ca0cb9d5862e")
+			(uuid "8ec76391-3554-45f5-ab98-ca0cb9d5862f")
 		)
 		(pin "3"
-			(uuid "3f8cc7bf-4c7f-4892-bdbd-df3579ac12ec")
+			(uuid "3f8cc7bf-4c7f-4892-bdbd-df3579ac12ed")
 		)
 		(instances
 			(project "mainboard"
@@ -3717,28 +3717,28 @@
 			)
 		)
 		(pin "5"
-			(uuid "504432a2-e5a5-491f-9fa2-0c0348bd81f0")
+			(uuid "504432a2-e5a5-491f-9fa2-0c0348bd81f2")
 		)
 		(pin "7"
-			(uuid "17ba548e-4f32-4d1b-b47d-35cbc11bd220")
+			(uuid "17ba548e-4f32-4d1b-b47d-35cbc11bd222")
 		)
 		(pin "4"
-			(uuid "ecc2705b-9b6a-4c3b-8a11-99b5e758e294")
+			(uuid "ecc2705b-9b6a-4c3b-8a11-99b5e758e296")
 		)
 		(pin "8"
-			(uuid "2ae08362-bd64-498a-8de5-3136ad9d26fa")
+			(uuid "2ae08362-bd64-498a-8de5-3136ad9d26fc")
 		)
 		(pin "1"
-			(uuid "52b6d59a-e33a-4832-98c2-b9a9fdc1901e")
+			(uuid "52b6d59a-e33a-4832-98c2-b9a9fdc19020")
 		)
 		(pin "2"
-			(uuid "4333125e-8b93-409a-99fe-af62e617f519")
+			(uuid "4333125e-8b93-409a-99fe-af62e617f51b")
 		)
 		(pin "6"
-			(uuid "8ec76391-3554-45f5-ab98-ca0cb9d5862e")
+			(uuid "8ec76391-3554-45f5-ab98-ca0cb9d58630")
 		)
 		(pin "3"
-			(uuid "3f8cc7bf-4c7f-4892-bdbd-df3579ac12ec")
+			(uuid "3f8cc7bf-4c7f-4892-bdbd-df3579ac12ee")
 		)
 		(instances
 			(project "mainboard"
@@ -4737,28 +4737,28 @@
 			)
 		)
 		(pin "5"
-			(uuid "504432a2-e5a5-491f-9fa2-0c0348bd81f0")
+			(uuid "504432a2-e5a5-491f-9fa2-0c0348bd81f3")
 		)
 		(pin "7"
-			(uuid "17ba548e-4f32-4d1b-b47d-35cbc11bd220")
+			(uuid "17ba548e-4f32-4d1b-b47d-35cbc11bd223")
 		)
 		(pin "4"
-			(uuid "ecc2705b-9b6a-4c3b-8a11-99b5e758e294")
+			(uuid "ecc2705b-9b6a-4c3b-8a11-99b5e758e297")
 		)
 		(pin "8"
-			(uuid "2ae08362-bd64-498a-8de5-3136ad9d26fa")
+			(uuid "2ae08362-bd64-498a-8de5-3136ad9d26fd")
 		)
 		(pin "1"
-			(uuid "52b6d59a-e33a-4832-98c2-b9a9fdc1901e")
+			(uuid "52b6d59a-e33a-4832-98c2-b9a9fdc19021")
 		)
 		(pin "2"
-			(uuid "4333125e-8b93-409a-99fe-af62e617f519")
+			(uuid "4333125e-8b93-409a-99fe-af62e617f51c")
 		)
 		(pin "6"
-			(uuid "8ec76391-3554-45f5-ab98-ca0cb9d5862e")
+			(uuid "8ec76391-3554-45f5-ab98-ca0cb9d58631")
 		)
 		(pin "3"
-			(uuid "3f8cc7bf-4c7f-4892-bdbd-df3579ac12ec")
+			(uuid "3f8cc7bf-4c7f-4892-bdbd-df3579ac12ef")
 		)
 		(instances
 			(project "mainboard"
