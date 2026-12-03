@@ -270,6 +270,14 @@ rotated 180°. Power still lands on power, so nothing shorts, but the card's
 data pins land on RDY, `/IRQ`, `/NMI`, `/RESET` and A12-A15 and can fight
 them, so the card won't work. Mark pin 1 on the silkscreen of both boards.
 
+Card layout: on a card, pin 1 of the slot connector is 24.5 mm from the card's
+front edge, with pins 1-40 running toward the back. The backplane should put
+pin 1 of each slot socket the same distance from its own front edge, so the
+fronts of the cards line up with the front of the backplane. The current
+backplane is at 24.68 mm, so cards sit 0.18 mm behind it; later backplanes
+should use 24.5 mm. The slots are 16 mm apart, which limits how tall a card's
+parts can be.
+
 ## Memory Banking
 
 ### Physical Layout
