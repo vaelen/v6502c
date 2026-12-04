@@ -31,8 +31,8 @@ but uses its own addresses, its own banking scheme, and no video hardware.
                        |        |
                    +--------+-------+
                    | Slot1  | Slot2 | ...
-                   | Serial | VIA   |
-                   | 2 ACIA |       |
+                   | Serial | VIA + |
+                   | 2 ACIA | LPT   |
                    +--------+-------+
 ```
 
@@ -75,16 +75,16 @@ I/O page itself.
 |------|---------------|---------------|---------------------------------|
 | —    | `$C000-$C00F` | (none)        | System registers (main board)   |
 | 1    | `$C010-$C01F` | `$C100-$C1FF` | Serial card: two 6551 ACIAs     |
-| 2    | `$C020-$C02F` | `$C200-$C2FF` | 6522 VIA                        |
+| 2    | `$C020-$C02F` | `$C200-$C2FF` | Parallel port card: 6522 VIA    |
 | 3    | `$C030-$C03F` | `$C300-$C3FF` | RTC card (planned)              |
 | 4    | `$C040-$C04F` | `$C400-$C4FF` | File I/O device (emulator only) |
 | 5-F  | `$C050-$C0FF` | `$C500-$CFFF` | Empty                           |
 
-The serial card has a firmware EEPROM, but no firmware has been written for it
-yet; no other device supplies firmware. Any address in `$C000-$CFFF` that
-no device decodes is reserved. On hardware, a read from an empty slot returns
-`$FF` (the backplane pulls the data bus up); a read from `$C002-$C00F` returns
-whatever is left on the data bus.
+The serial and parallel port cards each have a firmware EEPROM, but no
+firmware has been written for either yet; no other device supplies firmware.
+Any address in `$C000-$CFFF` that no device decodes is reserved. On hardware, a
+read from an empty slot returns `$FF` (the backplane pulls the data bus up); a
+read from `$C002-$C00F` returns whatever is left on the data bus.
 
 ### Slot Decode
 
@@ -497,25 +497,98 @@ Synertek SY6551), which reports the bit correctly, or add a delay of at least
 one character time (about 1 ms at 9600 baud) after each write. The emulator's
 ACIA reports the bit correctly.
 
-### 6522 VIA (slot 2)
+### Parallel Port Card (slot 2)
 
-| Pin                        | Connection      |
-|----------------------------|-----------------|
-| CS1                        | +5V             |
-| `/CS2`                     | `/SLOT2`        |
-| RS0-RS3                    | A0-A3           |
-| R/W                        | CPU             |
-| PHI2                       | `CLK`           |
-| `/RES`                     | `/RESET`        |
-| `/IRQ`                     | System `/IRQ`   |
-| PA0-7, PB0-7, CA1-2, CB1-2 | User I/O header |
+The parallel port card carries a W65C22N VIA, a PC-style printer port on a
+female DB25, and a firmware EEPROM. The VIA's sixteen registers fill the slot's
+register window exactly, so it needs no decode logic:
+
+| Pin      | Connection    |
+|----------|---------------|
+| CS1      | +5V           |
+| `/CS2`   | `/SLOT2`      |
+| RS0-RS3  | A0-A3         |
+| R/W      | CPU           |
+| PHI2     | `CLK`         |
+| `/RES`   | `/RESET`      |
+| `/IRQ`   | System `/IRQ` |
 
 Use the W65C22N, which has an open-drain `/IRQ`. The W65C22S drives `/IRQ`
 actively in both directions and must not be tied to a shared line without a
 diode or gate.
 
-The VIA's timers count `CLK` cycles. The emulator counts instructions instead,
-so timer intervals differ.
+#### Printer Port
+
+The DB25 follows the PC's pinout, so a standard PC printer cable plugs into
+it. Port A carries the data, because CA1 and CA2 are port A's handshake lines:
+
+| DB25  | Signal      | Dir | VIA     | Pull     | Notes                                    |
+|-------|-------------|-----|---------|----------|------------------------------------------|
+| 1     | `/STROBE`   | Out | CA2     | Up       | CA2 in manual output mode (see below)    |
+| 2-9   | D0-D7       | Out | PA0-PA7 | —        | DDRA can turn them around to read        |
+| 10    | `/ACK`      | In  | CA1     | Up       | Falling edge sets IFR bit 1              |
+| 11    | BUSY        | In  | PB6     | Up       | `BIT` copies it into the V flag          |
+| 12    | PE          | In  | PB5     | Up       | Paper end                                |
+| 13    | SELECT      | In  | PB4     | **Down** | Printer online                           |
+| 14    | `/AUTOFD`   | Out | PB1     | Up       |                                          |
+| 15    | `/ERROR`    | In  | PB3     | Up       |                                          |
+| 16    | `/INIT`     | Out | PB0     | Up       |                                          |
+| 17    | `/SELECTIN` | Out | PB2     | Up       |                                          |
+| 18-25 | GND         |     |         |          |                                          |
+
+- The eight pull-ups are one 4.7K bussed 9-pin SIP; the SELECT pull-down is a
+  single 4.7K resistor to GND. Both sit on the VIA side of the series
+  resistors.
+- Every DB25 signal, and each of the three VIA pins on the I/O header, passes
+  through a 100Ω series resistor: five 8-pin SIPs of four isolated resistors.
+  They limit the current into the VIA's clamp diodes from ESD, or from a
+  printer on a different supply, when a cable is plugged in.
+- Every VIA pin is an input after reset, so the outputs would float. The
+  pull-ups hold `/STROBE`, `/AUTOFD`, `/INIT` and `/SELECTIN` inactive until
+  software sets DDRA and DDRB.
+- With no printer connected, the inputs read: BUSY = 1, PE = 1, `/ERROR` = 1
+  and SELECT = 0. SELECT = 0 with BUSY = 1 means "no printer", so software
+  waits or times out instead of sending data into nothing.
+- To send a byte, write it to ORA at `$C02F` (the address that skips the
+  handshake), then pull CA2 low and back high through the PCR. In CA2's pulse
+  mode the strobe would fall on the same cycle that the data changes, which
+  breaks the Centronics minimum of 0.5 µs data setup time; doing it in
+  software at 1 MHz meets every Centronics minimum.
+- Set CA1 to trigger on a falling edge (PCR bit 0 = 0). `/ACK` then sets IFR
+  bit 1, so printing can be polled or interrupt-driven.
+
+#### I/O Header
+
+A 5-pin header carries the VIA pins the printer port doesn't use:
+
+| Pin | Signal |
+|-----|--------|
+| 1   | PB7    |
+| 2   | CB1    |
+| 3   | CB2    |
+| 4   | +5V    |
+| 5   | GND    |
+
+#### Timers
+
+The timers need no extra wiring: they count PHI2, which is `CLK`. Two of their
+modes use port B pins:
+
+- With ACR bit 7 set, Timer 1 drives PB7 whatever DDRB says. That is why PB7
+  goes to the header and not to the DB25.
+- In pulse-counting mode, Timer 2 counts falling edges on PB6 (BUSY). PB6
+  still reads normally either way.
+- The shift register uses CB1 and CB2, which are also on the header.
+
+In free-run mode, Timer 1's period is N + 2 cycles, so a latch value of 9998
+gives a 100 Hz interrupt at 1 MHz. The emulator counts instructions instead of
+cycles, so its timer intervals differ.
+
+#### Firmware EEPROM
+
+The firmware page, `$C200-$C2FF`, is a 28C256 wired like the serial card's:
+A0-A7 come from the bus and its other address lines are tied to GND; `/CE` is
+`/FW2`, `/OE` is NOT R/W from a 74HC04, and `/WE` is tied high.
 
 ### File I/O Device (slot 4)
 
@@ -689,11 +762,15 @@ Backplane and cards:
 | 40-pin IDC cable   | 1   | Female-female ribbon | Main board to backplane            |
 | W65C51N (or R6551) | 2   | ACIA                 | Serial card                        |
 | MAX232             | 4   | RS-232 transceiver   | Serial card, two per port          |
-| 28C256 (or 28C64B) | 1   | EEPROM               | Serial card firmware               |
-| 74HC04             | 1   | Hex inverter         | Serial card selects                |
+| 28C256 (or 28C64B) | 2   | EEPROM               | Serial and parallel card firmware  |
+| 74HC04             | 2   | Hex inverter         | Card selects and EEPROM /OE        |
 | DE9 plug           | 2   | Male, right-angle    | Serial card ports                  |
 | Oscillators        | 2   | 1.8432 MHz           | ACIA baud clock, one per ACIA      |
-| W65C22N            | 1   | VIA                  | Slot 2 card                        |
+| W65C22N            | 1   | VIA                  | Parallel port card                 |
+| DB25 socket        | 1   | Female, right-angle  | Printer port                       |
+| 4.7K SIP network   | 1   | 9-pin, bussed        | Printer port pull-ups              |
+| 100Ω SIP network   | 5   | 8-pin, 4 isolated    | Printer port series resistors      |
+| 4.7K resistor      | 1   | Pull-down            | Printer port SELECT                |
 
 ## Emulator Differences
 
@@ -706,5 +783,5 @@ Backplane and cards:
 | VIA timers       | Count `CLK` cycles                             | Count instructions                                        |
 | ACIA status      | W65C51N transmit bug                           | Correct status                                            |
 | File I/O device  | Not built                                      | Slot 4                                                    |
-| Serial firmware  | EEPROM at `$C100-$C1FF`                        | Not implemented; reads `$FF`                              |
+| Card firmware    | EEPROMs at `$C100-$C1FF` and `$C200-$C2FF`     | Not implemented; reads `$FF`                              |
 | RTC card         | Planned for slot 3; not designed yet           | Not implemented; slot 3 reads `$FF`                       |
