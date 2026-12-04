@@ -271,12 +271,15 @@ data pins land on RDY, `/IRQ`, `/NMI`, `/RESET` and A12-A15 and can fight
 them, so the card won't work. Mark pin 1 on the silkscreen of both boards.
 
 Card layout: on a card, pin 1 of the slot connector is 24.5 mm from the card's
-front edge, with pins 1-40 running toward the back. The backplane should put
-pin 1 of each slot socket the same distance from its own front edge, so the
-fronts of the cards line up with the front of the backplane. The current
-backplane is at 24.68 mm, so cards sit 0.18 mm behind it; later backplanes
-should use 24.5 mm. The slots are 16 mm apart, which limits how tall a card's
-parts can be.
+back edge, with pins 1-40 running toward the front. The backplane puts pin 1
+of each slot socket the same distance from its own back edge, so the backs of
+the cards line up with the back of the backplane.
+
+The slots are 21 mm apart, spread across the whole width of the backplane.
+Take off the card's own 1.6 mm board and about 2 mm for the trimmed leads on
+the back of the next card, and a card's parts can stand about 17 mm tall.
+Each card's parts face the next slot up, so slot 1's card hangs 1-2 mm past
+the edge of the backplane, and slot 7's card faces the expansion connector.
 
 ## Memory Banking
 
