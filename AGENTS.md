@@ -174,6 +174,22 @@ Color-coded pass/fail output. `make test` runs all four.
 - ANSI C only (no C99+ features)
 - Minimize standard library dependencies for portability to classic systems
 
+## Parts Sourcing
+
+The local supplier is Sengoku (https://www.sengoku.co.jp/). It has the lowest
+shipping cost, so check it first for common parts: logic and power ICs, resistor
+networks, capacitors, connectors and sockets. Search by category:
+
+| Category                                         | URL                                                        |
+|--------------------------------------------------|------------------------------------------------------------|
+| Capacitors, resistors, inductors                 | https://www.sengoku.co.jp/mod/sgk_cart/search.php?cid=3137 |
+| Microcontrollers, ICs, LEDs, diodes, transistors | https://www.sengoku.co.jp/mod/sgk_cart/search.php?cid=3013 |
+| Connectors and terminals                         | https://www.sengoku.co.jp/mod/sgk_cart/search.php?cid=3369 |
+| Resistor networks                                | https://www.sengoku.co.jp/mod/sgk_cart/search.php?cid=3333 |
+
+Sengoku stocks resistor networks only as 5-, 6-, 8- and 9-pin SIPs and 16-pin
+DIPs, so designs should use only those footprints.
+
 ## msbasic Directory
 
 The `msbasic/` directory contains a port of Microsoft BASIC. Only files in
