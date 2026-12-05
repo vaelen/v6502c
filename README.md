@@ -369,18 +369,19 @@ character device, and `$FF01` as a halt register whose write callback calls
 $ make test
 ```
 
-Four suites, 114 tests: `tests/cputest.c` covers instructions, flags,
+Four suites, 128 tests: `tests/cputest.c` covers instructions, flags,
 interrupts, and BCD mode for both CPU variants; `tests/devtest.c` covers the
 three devices; `tests/addrtest.c` covers the address-range list used for write
 protection; `tests/vmtest.c` covers the memory map, bank registers, and flash commands.
 
 ## Status
 
-The full standard 6502 instruction set is implemented, including decimal mode
-and interrupts. The 65C02 additions — BRA, STZ, PHX/PHY/PLX/PLY, STP, WAI, TSB,
-TRB, and the BBR/BBS/RMB/SMB families — are present in the opcode tables but not
-yet in the execution switch, so they currently behave as no-ops. The only 65C02
-behavior that works today is the decimal-mode overflow flag.
+The full W65C02S instruction set is implemented, including decimal mode and
+interrupts: the standard 6502 instructions plus BRA, STZ, PHX/PHY/PLX/PLY, TSB,
+TRB, the BBR/BBS/RMB/SMB families, WAI and STP, and the `(zp)` and
+`JMP (abs,X)` addressing modes. The unused opcodes are NOPs of the same length
+as on the W65C02S. The CPU variant setting changes only the decimal-mode
+overflow flag; the 65C02 instructions are available in both.
 
 ## Details
 

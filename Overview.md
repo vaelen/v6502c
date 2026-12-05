@@ -60,8 +60,8 @@ The emulator models the 6502 CPU with the following state:
 | SR        | 8-bit  | Status Register (flags) |
 | SP        | 8-bit  | Stack Pointer           |
 
-Plus emulator state: `variant` (6502 vs 65C02), `halted`, and pending `irq` /
-`nmi` flags.
+Plus emulator state: `variant` (6502 vs 65C02), `halted` (set by `STP` or
+`cpu_halt()`), `waiting` (set by `WAI`), and pending `irq` / `nmi` flags.
 
 ### Callback Interface
 
@@ -174,13 +174,14 @@ then a command byte opens, reads, writes, or closes the file.
 
 ## Implemented Features
 
-### Addressing Modes (15 total)
+### Addressing Modes (16 total)
 
 Standard 6502: implied, accumulator, immediate, zero-page, zero-page X,
 zero-page Y, absolute, absolute X, absolute Y, indirect (JMP only), pre-indexed
 indirect (X), post-indexed indirect (Y), relative.
 
-65C02 extensions: zero-page indirect, absolute indexed indirect.
+65C02 extensions: zero-page indirect, absolute indexed indirect (JMP only),
+and zero-page plus relative (BBR and BBS only).
 
 ### Instructions
 
@@ -195,16 +196,16 @@ BVS, BVC
 
 **Status flags:** CLC, CLD, CLI, CLV, SEC, SED, SEI
 
-**Not implemented:** every 65C02-only opcode. BRA, STZ, PHX, PHY, PLX, PLY, STP,
-WAI, TSB, TRB, and all of BBR/BBS/RMB/SMB appear in the `inst.h` lookup tables
-but have no case in the execution switch, so they decode and then silently do
-nothing. Both 65C02 addressing modes are implemented; nothing reaches them yet.
+**65C02:** BRA, STZ, PHX, PHY, PLX, PLY, TSB, TRB, RMB0-7, SMB0-7, BBR0-7,
+BBS0-7, WAI, STP, plus `INC A`, `DEC A` and `BIT #imm`. The unused opcodes are
+NOPs of the same length as on the W65C02S, and they read nothing. The 65C02
+instructions run under either CPU variant.
 
 ### BCD Mode
 
 Full decimal mode for ADC and SBC. ADC performs nibble-carry decimal adjustment;
 SBC uses the +10 borrow algorithm. N and Z flags reflect the binary result, which
-matches real hardware. The V flag differs by variant: the NMOS 6502 clears it in
+matches the NMOS 6502 but not the 65C02 (see below). The V flag differs by variant: the NMOS 6502 clears it in
 decimal mode, the 65C02 computes it normally. `cpu_set_variant()` selects the
 behavior (65C02 is the default) and the monitor exposes it as `CPU [6502|65C02]`.
 
@@ -252,23 +253,20 @@ The same interpreter reads script files, which is how `config/basic`,
 
 | Suite            | Tests | Covers                                         |
 |------------------|-------|------------------------------------------------|
-| `tests/cputest`  | 32    | Instructions, flags, interrupts, BCD, variants |
+| `tests/cputest`  | 45    | Instructions, flags, interrupts, BCD, 65C02    |
 | `tests/devtest`  | 27    | ACIA, VIA timers, file I/O device              |
 | `tests/addrtest` | 30    | Address-range list add/remove/query            |
-| `tests/vmtest`   | 25    | Memory map, bank registers, flash commands     |
+| `tests/vmtest`   | 26    | Memory map, bank registers, flash commands     |
 
 ## What Remains To Be Done
 
-1. **65C02 instruction set** — 42 opcodes are decoded but not executed. The
-   simple ones (BRA, STZ, PHX/PHY/PLX/PLY) are a handful of lines each; TSB, TRB,
-   and the BBR/BBS/RMB/SMB families are the remaining work.
-2. **Unknown-opcode handling** — the execution switch's `default:` case does
-   nothing at all. Trapping or logging would turn silent misbehavior into a
-   diagnosable failure.
-3. **Klaus Dormann's 6502 functional test** — the standard conformance suite has
-   not been run against the core.
-4. **Second ACIA** — instantiated but never given a backing stream in the default
+1. **Klaus Dormann's functional tests** — neither the 6502 suite nor the 65C02
+   extended-opcode suite has been run against the core.
+2. **Second ACIA** — instantiated but never given a backing stream in the default
    build.
+3. **Two W65C02S behaviors** — the 65C02 clears the D flag on IRQ, NMI and BRK,
+   and in decimal mode sets N and Z from the decimal result. The emulator does
+   neither, under either CPU variant.
 
 ## Design Decisions
 

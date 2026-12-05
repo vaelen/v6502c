@@ -52,7 +52,9 @@ enum addressing_t {
   A_ACC, A_ABS, A_ABX, A_ABY, A_IMM, A_IMP, A_IND, A_INX, A_INY,
   A_REL, A_ZPG, A_ZPX, A_ZPY,
   /* 65C02 extended addressing modes */
-  A_ZPI, A_ABI 
+  A_ZPI, A_ABI,
+  /* zero page and relative, for BBR and BBS */
+  A_ZPR
 };
 
 enum instruction_t instructions[] = {
@@ -63,10 +65,10 @@ enum instruction_t instructions[] = {
   /* 10     11     12     13     14     15     16     17 */ 
   I_BPL, I_ORA, I_ORA, I_NOP, I_TRB, I_ORA, I_ASL, I_RMB1,
   /* 18     19     1A     1B     1C     1D     1E     1F */ 
-  I_CLC, I_ORA, I_INC, I_TRB, I_TRB, I_ORA, I_ASL, I_BBR1,
+  I_CLC, I_ORA, I_INC, I_NOP, I_TRB, I_ORA, I_ASL, I_BBR1,
   /* 20     21     22     23     24     25     26     27 */ 
   I_JSR, I_AND, I_NOP, I_NOP, I_BIT, I_AND, I_ROL, I_RMB2,
-  /* 28     29     2A     2B     2C     2D     2E     2F */
+  /* 28     29     2A     2B     2C     2D     2E     2F */ 
   I_PLP, I_AND, I_ROL, I_NOP, I_BIT, I_AND, I_ROL, I_BBR2,
   /* 30     31     32     33     34     35     36     37 */ 
   I_BMI, I_AND, I_AND, I_NOP, I_BIT, I_AND, I_ROL, I_RMB3,
@@ -124,69 +126,69 @@ enum instruction_t instructions[] = {
 
 enum addressing_t addressings[] = {
   /* 00     01     02     03     04     05     06     07 */ 
-  A_IMP, A_INX, A_IMP, A_IMP, A_ZPG, A_ZPG, A_ZPG, A_ZPG,
+  A_IMP, A_INX, A_IMM, A_IMP, A_ZPG, A_ZPG, A_ZPG, A_ZPG,
   /* 08     09     0A     0B     0C     0D     0E     0F */ 
-  A_IMP, A_IMM, A_ACC, A_IMP, A_ABS, A_ABS, A_ABS, A_REL,
+  A_IMP, A_IMM, A_ACC, A_IMP, A_ABS, A_ABS, A_ABS, A_ZPR,
   /* 10     11     12     13     14     15     16     17 */ 
   A_REL, A_INY, A_ZPI, A_IMP, A_ZPG, A_ZPX, A_ZPX, A_ZPG,
   /* 18     19     1A     1B     1C     1D     1E     1F */ 
-  A_IMP, A_ABY, A_ACC, A_IMP, A_ABS, A_ABX, A_ABX, A_REL,
+  A_IMP, A_ABY, A_ACC, A_IMP, A_ABS, A_ABX, A_ABX, A_ZPR,
   /* 20     21     22     23     24     25     26     27 */ 
-  A_ABS, A_INX, A_IMP, A_IMP, A_ZPG, A_ZPG, A_ZPG, A_ZPG,
+  A_ABS, A_INX, A_IMM, A_IMP, A_ZPG, A_ZPG, A_ZPG, A_ZPG,
   /* 28     29     2A     2B     2C     2D     2E     2F */ 
-  A_IMP, A_IMM, A_ACC, A_IMP, A_ABS, A_ABS, A_ABS, A_REL,
+  A_IMP, A_IMM, A_ACC, A_IMP, A_ABS, A_ABS, A_ABS, A_ZPR,
   /* 30     31     32     33     34     35     36     37 */ 
   A_REL, A_INY, A_ZPI, A_IMP, A_ZPX, A_ZPX, A_ZPX, A_ZPG,
   /* 38     39     3A     3B     3C     3D     3E     3F */ 
-  A_IMP, A_ABY, A_ACC, A_IMP, A_ABX, A_ABX, A_ABX, A_REL,
+  A_IMP, A_ABY, A_ACC, A_IMP, A_ABX, A_ABX, A_ABX, A_ZPR,
   /* 40     41     42     43     44     45     46     47 */ 
-  A_IMP, A_INX, A_IMP, A_IMP, A_IMP, A_ZPG, A_ZPG, A_ZPG,
+  A_IMP, A_INX, A_IMM, A_IMP, A_ZPG, A_ZPG, A_ZPG, A_ZPG,
   /* 48     49     4A     4B     4C     4D     4E     4F */ 
-  A_IMP, A_IMM, A_ACC, A_IMP, A_ABS, A_ABS, A_ABS, A_REL,
+  A_IMP, A_IMM, A_ACC, A_IMP, A_ABS, A_ABS, A_ABS, A_ZPR,
   /* 50     51     52     53     54     55     56     57 */ 
-  A_REL, A_INY, A_ZPI, A_IMP, A_IMP, A_ZPX, A_ZPX, A_ZPG,
+  A_REL, A_INY, A_ZPI, A_IMP, A_ZPX, A_ZPX, A_ZPX, A_ZPG,
   /* 58     59     5A     5B     5C     5D     5E     5F */ 
-  A_IMP, A_ABY, A_IMP, A_IMP, A_IMP, A_ABX, A_ABX, A_REL,
+  A_IMP, A_ABY, A_IMP, A_IMP, A_ABS, A_ABX, A_ABX, A_ZPR,
   /* 60     61     62     63     64     65     66     67 */ 
-  A_IMP, A_INX, A_IMP, A_IMP, A_ZPG, A_ZPG, A_ZPG, A_ZPG,
+  A_IMP, A_INX, A_IMM, A_IMP, A_ZPG, A_ZPG, A_ZPG, A_ZPG,
   /* 68     69     6A     6B     6C     6D     6E     6F */ 
-  A_IMP, A_IMM, A_ACC, A_IMP, A_IND, A_ABS, A_ABS, A_REL,
+  A_IMP, A_IMM, A_ACC, A_IMP, A_IND, A_ABS, A_ABS, A_ZPR,
   /* 70     71     72     73     74     75     76     77 */ 
   A_REL, A_INY, A_ZPI, A_IMP, A_ZPX, A_ZPX, A_ZPX, A_ZPG,
   /* 78     79     7A     7B     7C     7D     7E     7F */ 
-  A_IMP, A_ABY, A_IMP, A_IMP, A_ABX, A_ABX, A_ABX, A_REL,
+  A_IMP, A_ABY, A_IMP, A_IMP, A_ABI, A_ABX, A_ABX, A_ZPR,
   /* 80     81     82     83     84     85     86     87 */ 
-  A_REL, A_INX, A_IMP, A_IMP, A_ZPG, A_ZPG, A_ZPG, A_ZPG,
+  A_REL, A_INX, A_IMM, A_IMP, A_ZPG, A_ZPG, A_ZPG, A_ZPG,
   /* 88     89     8A     8B     8C     8D     8E     8F */ 
-  A_IMP, A_IMM, A_IMP, A_IMP, A_ABS, A_ABS, A_ABS, A_REL,
+  A_IMP, A_IMM, A_IMP, A_IMP, A_ABS, A_ABS, A_ABS, A_ZPR,
   /* 90     91     92     93     94     95     96     97 */ 
   A_REL, A_INY, A_ZPI, A_IMP, A_ZPX, A_ZPX, A_ZPY, A_ZPG,
   /* 98     99     9A     9B     9C     9D     9E     9F */ 
-  A_IMP, A_ABY, A_IMP, A_IMP, A_ABS, A_ABX, A_ABX, A_REL,
+  A_IMP, A_ABY, A_IMP, A_IMP, A_ABS, A_ABX, A_ABX, A_ZPR,
   /* A0     A1     A2     A3     A4     A5     A6     A7 */ 
   A_IMM, A_INX, A_IMM, A_IMP, A_ZPG, A_ZPG, A_ZPG, A_ZPG,
   /* A8     A9     AA     AB     AC     AD     AE     AF */ 
-  A_IMP, A_IMM, A_IMP, A_IMP, A_ABS, A_ABS, A_ABS, A_REL,
+  A_IMP, A_IMM, A_IMP, A_IMP, A_ABS, A_ABS, A_ABS, A_ZPR,
   /* B0     B1     B2     B3     B4     B5     B6     B7 */ 
   A_REL, A_INY, A_ZPI, A_IMP, A_ZPX, A_ZPX, A_ZPY, A_ZPG,
   /* B8     B9     BA     BB     BC     BD     BE     BF */ 
-  A_IMP, A_ABY, A_IMP, A_IMP, A_ABX, A_ABX, A_ABX, A_REL,
+  A_IMP, A_ABY, A_IMP, A_IMP, A_ABX, A_ABX, A_ABX, A_ZPR,
   /* C0     C1     C2     C3     C4     C5     C6     C7 */ 
-  A_IMM, A_INX, A_IMP, A_IMP, A_ZPG, A_ZPG, A_ZPG, A_ZPG,
+  A_IMM, A_INX, A_IMM, A_IMP, A_ZPG, A_ZPG, A_ZPG, A_ZPG,
   /* C8     C9     CA     CB     CC     CD     CE     CF */ 
-  A_IMP, A_IMM, A_IMP, A_IMP, A_ABS, A_ABS, A_ABS, A_REL,
+  A_IMP, A_IMM, A_IMP, A_IMP, A_ABS, A_ABS, A_ABS, A_ZPR,
   /* D0     D1     D2     D3     D4     D5     D6     D7 */ 
-  A_REL, A_INY, A_ZPI, A_IMP, A_IMP, A_ZPX, A_ZPX, A_ZPG,
+  A_REL, A_INY, A_ZPI, A_IMP, A_ZPX, A_ZPX, A_ZPX, A_ZPG,
   /* D8     D9     DA     DB     DC     DD     DE     DF */ 
-  A_IMP, A_ABY, A_IMP, A_IMP, A_IMP, A_ABX, A_ABX, A_REL,
+  A_IMP, A_ABY, A_IMP, A_IMP, A_ABS, A_ABX, A_ABX, A_ZPR,
   /* E0     E1     E2     E3     E4     E5     E6     E7 */ 
-  A_IMM, A_INX, A_IMP, A_IMP, A_ZPG, A_ZPG, A_ZPG, A_ZPG,
+  A_IMM, A_INX, A_IMM, A_IMP, A_ZPG, A_ZPG, A_ZPG, A_ZPG,
   /* E8     E9     EA     EB     EC     ED     EE     EF */ 
-  A_IMP, A_IMM, A_IMP, A_IMP, A_ABS, A_ABS, A_ABS, A_REL,
+  A_IMP, A_IMM, A_IMP, A_IMP, A_ABS, A_ABS, A_ABS, A_ZPR,
   /* F0     F1     F2     F3     F4     F5     F6     F7 */ 
-  A_REL, A_INY, A_ZPI, A_IMP, A_IMP, A_ZPX, A_ZPX, A_ZPG,
+  A_REL, A_INY, A_ZPI, A_IMP, A_ZPX, A_ZPX, A_ZPX, A_ZPG,
   /* F8     F9     FA     FB     FC     FD     FE     FF */ 
-  A_IMP, A_ABY, A_IMP, A_IMP, A_IMP, A_ABX, A_ABX, A_REL
+  A_IMP, A_ABY, A_IMP, A_IMP, A_ABS, A_ABX, A_ABX, A_ZPR
 };
 
 #endif

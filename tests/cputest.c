@@ -1133,6 +1133,258 @@ void test_pla_flags(void) {
     pass("PLA flags");
 }
 
+/* 65C02 Instruction Tests */
+
+/* Run the program at $0200 for n instructions. */
+static void run_steps(int n) {
+    while (n-- > 0) {
+        cpu_step(&test_cpu);
+    }
+}
+
+void test_65c02_bra_stack(void) {
+    test_reset_cpu();
+    test_memory[0x0200] = 0x80; /* BRA +2 */
+    test_memory[0x0201] = 0x02;
+    test_memory[0x0204] = 0x80; /* BRA -6, back to $0200 */
+    test_memory[0x0205] = 0xFA;
+    run_steps(2);
+    if (test_cpu.pc != 0x0200) {
+        fail("65C02 BRA", "BRA should branch forward and back");
+        return;
+    }
+    pass("65C02 BRA");
+
+    test_reset_cpu();
+    test_cpu.x = 0x80;
+    test_cpu.y = 0x00;
+    test_memory[0x0200] = 0xDA; /* PHX */
+    test_memory[0x0201] = 0x5A; /* PHY */
+    test_memory[0x0202] = 0xFA; /* PLX: X = $00 */
+    test_memory[0x0203] = 0x7A; /* PLY: Y = $80 */
+    run_steps(4);
+    if (test_cpu.x != 0x00 || test_cpu.y != 0x80 || test_cpu.sp != 0xFD) {
+        fail("65C02 PHX/PHY/PLX/PLY", "X and Y should swap through the stack");
+        return;
+    }
+    if (!check_flag(7) || check_flag(1)) {
+        fail("65C02 PHX/PHY/PLX/PLY", "PLY of $80 should set N and clear Z");
+        return;
+    }
+    pass("65C02 PHX/PHY/PLX/PLY");
+}
+
+void test_65c02_memory_ops(void) {
+    test_reset_cpu();
+    test_memory[0x10] = 0xFF;
+    test_memory[0x3005] = 0xFF;
+    test_cpu.x = 0x05;
+    test_memory[0x0200] = 0x64; /* STZ $10 */
+    test_memory[0x0201] = 0x10;
+    test_memory[0x0202] = 0x9E; /* STZ $3000,X */
+    test_memory[0x0203] = 0x00;
+    test_memory[0x0204] = 0x30;
+    run_steps(2);
+    if (test_memory[0x10] != 0 || test_memory[0x3005] != 0) {
+        fail("65C02 STZ", "STZ should store zero");
+        return;
+    }
+    pass("65C02 STZ");
+
+    test_reset_cpu();
+    test_cpu.a = 0x0F;
+    test_memory[0x20] = 0xF0;
+    test_memory[0x21] = 0x3C;
+    test_memory[0x0200] = 0x04; /* TSB $20 */
+    test_memory[0x0201] = 0x20;
+    cpu_step(&test_cpu);
+    if (test_memory[0x20] != 0xFF || !check_flag(1)) {
+        fail("65C02 TSB", "TSB should set A's bits and set Z when A AND M = 0");
+        return;
+    }
+    test_memory[0x0202] = 0x14; /* TRB $21 */
+    test_memory[0x0203] = 0x21;
+    cpu_step(&test_cpu);
+    if (test_memory[0x21] != 0x30 || check_flag(1) || test_cpu.a != 0x0F) {
+        fail("65C02 TRB", "TRB should clear A's bits and clear Z when A AND M != 0");
+        return;
+    }
+    pass("65C02 TSB/TRB");
+
+    test_reset_cpu();
+    test_memory[0x30] = 0x00;
+    test_memory[0x0200] = 0xB7; /* SMB3 $30 */
+    test_memory[0x0201] = 0x30;
+    test_memory[0x0202] = 0xF7; /* SMB7 $30 */
+    test_memory[0x0203] = 0x30;
+    test_memory[0x0204] = 0x37; /* RMB3 $30 */
+    test_memory[0x0205] = 0x30;
+    run_steps(2);
+    if (test_memory[0x30] != 0x88) {
+        fail("65C02 SMB/RMB", "SMB3 and SMB7 should set bits 3 and 7");
+        return;
+    }
+    cpu_step(&test_cpu);
+    if (test_memory[0x30] != 0x80) {
+        fail("65C02 SMB/RMB", "RMB3 should clear bit 3");
+        return;
+    }
+    pass("65C02 SMB/RMB");
+}
+
+void test_65c02_bbr_bbs(void) {
+    test_reset_cpu();
+    test_memory[0x40] = 0x04;  /* bit 2 set */
+    test_memory[0x0200] = 0x2F; /* BBR2 $40,+$10: not taken */
+    test_memory[0x0201] = 0x40;
+    test_memory[0x0202] = 0x10;
+    cpu_step(&test_cpu);
+    if (test_cpu.pc != 0x0203) {
+        fail("65C02 BBR/BBS", "BBR on a set bit should fall through 3 bytes");
+        return;
+    }
+    test_memory[0x0203] = 0xAF; /* BBS2 $40,+$10: taken */
+    test_memory[0x0204] = 0x40;
+    test_memory[0x0205] = 0x10;
+    cpu_step(&test_cpu);
+    if (test_cpu.pc != 0x0216) {
+        fail("65C02 BBR/BBS", "BBS on a set bit should branch from the next instruction");
+        return;
+    }
+    test_memory[0x0216] = 0x0F; /* BBR0 $40,-$16: taken, back to $0203 */
+    test_memory[0x0217] = 0x40;
+    test_memory[0x0218] = 0xEA;
+    cpu_step(&test_cpu);
+    if (test_cpu.pc != 0x0203) {
+        fail("65C02 BBR/BBS", "BBR on a clear bit should branch backward");
+        return;
+    }
+    pass("65C02 BBR/BBS");
+}
+
+void test_65c02_modes(void) {
+    test_reset_cpu();
+    test_cpu.a = 0xFF;
+    test_memory[0x0000] = 0x55;
+    test_memory[0x0200] = 0x1A; /* INC A */
+    test_memory[0x0201] = 0x3A; /* DEC A */
+    cpu_step(&test_cpu);
+    if (test_cpu.a != 0x00 || !check_flag(1) || test_memory[0x0000] != 0x55) {
+        fail("65C02 INC A/DEC A", "INC A should wrap A to 0 and leave memory alone");
+        return;
+    }
+    cpu_step(&test_cpu);
+    if (test_cpu.a != 0xFF || !check_flag(7)) {
+        fail("65C02 INC A/DEC A", "DEC A should wrap A to $FF");
+        return;
+    }
+    pass("65C02 INC A/DEC A");
+
+    test_reset_cpu();
+    test_cpu.a = 0x01;
+    test_cpu.sr |= (1 << 7) | (1 << 6);
+    test_memory[0x0200] = 0x89; /* BIT #$02 */
+    test_memory[0x0201] = 0x02;
+    cpu_step(&test_cpu);
+    if (!check_flag(1) || !check_flag(7) || !check_flag(6)) {
+        fail("65C02 BIT #imm", "BIT #imm should set Z and leave N and V alone");
+        return;
+    }
+    pass("65C02 BIT #imm");
+
+    test_reset_cpu();
+    test_memory[0xFF] = 0x34;   /* pointer at $FF wraps to $00 */
+    test_memory[0x00] = 0x12;
+    test_memory[0x0100] = 0x99; /* must not be used */
+    test_memory[0x1234] = 0x42;
+    test_memory[0x0200] = 0xB2; /* LDA ($FF) */
+    test_memory[0x0201] = 0xFF;
+    cpu_step(&test_cpu);
+    if (test_cpu.a != 0x42) {
+        fail("65C02 (zp) wrap", "LDA ($FF) should take its high byte from $00");
+        return;
+    }
+    pass("65C02 (zp) wrap");
+
+    test_reset_cpu();
+    test_cpu.x = 0x04;
+    test_memory[0x3004] = 0x00;
+    test_memory[0x3005] = 0x40;
+    test_memory[0x0200] = 0x7C; /* JMP ($3000,X) */
+    test_memory[0x0201] = 0x00;
+    test_memory[0x0202] = 0x30;
+    cpu_step(&test_cpu);
+    if (test_cpu.pc != 0x4000) {
+        fail("65C02 JMP (abs,X)", "JMP ($3000,X) should jump through $3004");
+        return;
+    }
+    pass("65C02 JMP (abs,X)");
+}
+
+void test_65c02_nops(void) {
+    static const byte ops[] = { 0x02, 0x44, 0x54, 0x5C, 0xDC, 0x03, 0x1B };
+    static const int sizes[] = { 2, 2, 2, 3, 3, 1, 1 };
+    int k;
+    for (k = 0; k < 7; k++) {
+        test_reset_cpu();
+        test_memory[0x0200] = ops[k];
+        test_memory[0x0201] = 0x10;
+        test_memory[0x0202] = 0x10;
+        test_memory[0x1010] = 0x77;
+        test_cpu.a = 0x0F;
+        cpu_step(&test_cpu);
+        if (test_cpu.pc != 0x0200 + sizes[k] || test_memory[0x10] != 0 ||
+            test_memory[0x1010] != 0x77 || test_cpu.a != 0x0F) {
+            fail("65C02 NOP sizes", "unused opcode has the wrong length or a side effect");
+            return;
+        }
+    }
+    pass("65C02 NOP sizes");
+}
+
+void test_65c02_wai_stp(void) {
+    test_reset_cpu();
+    test_cpu.sr &= ~(1 << 2);   /* IRQs enabled (reset sets I) */
+    test_memory[0xFFFE] = 0x00;
+    test_memory[0xFFFF] = 0x30;
+    test_memory[0x0200] = 0xCB; /* WAI */
+    test_memory[0x0201] = 0xEA; /* NOP */
+    run_steps(3);
+    if (test_cpu.pc != 0x0201 || !test_cpu.waiting) {
+        fail("65C02 WAI", "WAI should wait while no interrupt is pending");
+        return;
+    }
+    cpu_irq(&test_cpu);
+    cpu_step(&test_cpu);
+    if (test_cpu.pc != 0x3000 || test_cpu.waiting) {
+        fail("65C02 WAI", "an IRQ should wake WAI and be serviced");
+        return;
+    }
+
+    test_reset_cpu();
+    test_cpu.sr |= (1 << 2);    /* IRQs masked */
+    test_memory[0x0200] = 0xCB; /* WAI */
+    test_memory[0x0201] = 0xE8; /* INX */
+    cpu_step(&test_cpu);
+    cpu_irq(&test_cpu);
+    cpu_step(&test_cpu);
+    if (test_cpu.pc != 0x0202 || test_cpu.x != 1) {
+        fail("65C02 WAI", "a masked IRQ should wake WAI into the next instruction");
+        return;
+    }
+    pass("65C02 WAI");
+
+    test_reset_cpu();
+    test_memory[0x0200] = 0xDB; /* STP */
+    cpu_step(&test_cpu);
+    if (!test_cpu.halted) {
+        fail("65C02 STP", "STP should halt the CPU");
+        return;
+    }
+    test_cpu.halted = FALSE;
+    pass("65C02 STP");
+}
+
 /* Main test runner */
 int main(void) {
     printf("6502 Emulator Test Suite\n");
@@ -1173,6 +1425,12 @@ int main(void) {
     test_shift_rotate_memory();
     test_zero_page_wrapping();
     test_pla_flags();
+    test_65c02_bra_stack();
+    test_65c02_memory_ops();
+    test_65c02_bbr_bbs();
+    test_65c02_modes();
+    test_65c02_nops();
+    test_65c02_wai_stp();
 
     test_cleanup();
     

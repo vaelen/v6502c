@@ -87,10 +87,14 @@ byte _pop(cpu *c) {
   return cpu_read_byte(c, 0x0100 + c->sp);
 }
 
+/** True for instructions that never read their operand: the stores, and
+    the 65C02's multi-byte NOPs, so that they cause no read side effects. */
 bool _is_store(enum instruction_t i) {
   return i == I_STA ||
     i == I_STX ||
-    i == I_STY;
+    i == I_STY ||
+    i == I_STZ ||
+    i == I_NOP;
 }
 
 /** Helper method to reset CPU status. */
@@ -111,6 +115,7 @@ void _reset(cpu *c) {
   */
   c->sp = 0xFD;
   c->halted = FALSE;
+  c->waiting = FALSE;
   c->reset = FALSE;
   c->irq = FALSE;
   c->nmi = FALSE;
@@ -146,6 +151,24 @@ void _service_interrupt(cpu *c, address vector, bool is_brk) {
 
   /* Load PC from vector */
   c->pc = cpu_read_address(c, vector);
+}
+
+/**
+ * Service a pending NMI, or a pending IRQ if interrupts are enabled.
+ * @return TRUE if an interrupt was serviced
+ */
+static bool _handle_interrupts(cpu *c) {
+  if (c->nmi) {
+    c->nmi = FALSE;
+    _service_interrupt(c, NMI_VECTOR, FALSE);
+    return TRUE;
+  }
+  if (c->irq && !_check_bit(c, IRQ_DISABLE)) {
+    c->irq = FALSE;
+    _service_interrupt(c, IRQ_VECTOR, FALSE);
+    return TRUE;
+  }
+  return FALSE;
 }
 
 void cpu_init(cpu *c) {
@@ -221,6 +244,14 @@ void cpu_step(cpu *c) {
     c->reset = FALSE;
     _reset(c);
     return;
+  }
+
+  /* WAI: sleep until an interrupt is pending. A masked IRQ still wakes
+     the CPU, which then carries on with the next instruction. */
+  if (c->waiting) {
+    if (!c->nmi && !c->irq) return;
+    c->waiting = FALSE;
+    if (_handle_interrupts(c)) return;
   }
   
   b = cpu_next_byte(c);
@@ -325,8 +356,11 @@ void cpu_step(cpu *c) {
   case A_ZPI:
     /* zero-page indirect */
     /* WDC extension for W65C02 */
+    /* pointer wraps within zero page, like (zp,X) and (zp),Y */
     a = (address) cpu_next_byte(c);
-    a = cpu_read_address(c, a);
+    lo = cpu_read_byte(c, a);
+    hi = cpu_read_byte(c, (a + 1) & 0xFF);
+    a = (hi << 8) | lo;
     if (!_is_store(instruction)) {
       b = cpu_read_byte(c, a);
     }
@@ -337,6 +371,13 @@ void cpu_step(cpu *c) {
     /* Only for JMP, result is an address */
     a = cpu_next_address(c) + c->x;
     a = cpu_read_address(c, a);
+    break;
+  case A_ZPR:
+    /* zero page, then relative */
+    /* Only for BBR and BBS: b is the zero page byte, a the branch target */
+    b = cpu_read_byte(c, (address) cpu_next_byte(c));
+    offset = (signed char) cpu_next_byte(c);
+    a = c->pc + offset;
     break;
   case A_IMP:
   default:
@@ -458,6 +499,11 @@ void cpu_step(cpu *c) {
     }
     break;
   case I_BIT:
+    /* BIT #imm (65C02) sets only Z */
+    if (addressing == A_IMM) {
+      _set_zero_flag(c, c->a & b);
+      break;
+    }
     if (b & (1<<7)) {
       _set_bit(c, 7);
     } else {
@@ -567,9 +613,13 @@ void cpu_step(cpu *c) {
     _set_negative_flag(c, temp);
     break;
   case I_DEC:
-    /* decrement memory */
+    /* decrement memory, or A (65C02) */
     b--;
-    cpu_write_byte(c, a, b);
+    if (addressing == A_ACC) {
+      c->a = b;
+    } else {
+      cpu_write_byte(c, a, b);
+    }
     _set_zero_flag(c, b);
     _set_negative_flag(c, b);
     break;
@@ -592,9 +642,13 @@ void cpu_step(cpu *c) {
     _set_negative_flag(c, c->a);
     break;
   case I_INC:
-    /* increment memory */
+    /* increment memory, or A (65C02) */
     b++;
-    cpu_write_byte(c, a, b);
+    if (addressing == A_ACC) {
+      c->a = b;
+    } else {
+      cpu_write_byte(c, a, b);
+    }
     _set_zero_flag(c, b);
     _set_negative_flag(c, b);
     break;
@@ -901,6 +955,77 @@ void cpu_step(cpu *c) {
     _set_zero_flag(c, c->a);
     _set_negative_flag(c, c->a);
     break;
+  /* 65C02 instructions */
+  case I_BBR0: case I_BBR1: case I_BBR2: case I_BBR3:
+  case I_BBR4: case I_BBR5: case I_BBR6: case I_BBR7:
+    /* branch if zero page bit n is clear */
+    if (!(b & (1 << (instruction - I_BBR0)))) {
+      c->pc = a;
+    }
+    break;
+  case I_BBS0: case I_BBS1: case I_BBS2: case I_BBS3:
+  case I_BBS4: case I_BBS5: case I_BBS6: case I_BBS7:
+    /* branch if zero page bit n is set */
+    if (b & (1 << (instruction - I_BBS0))) {
+      c->pc = a;
+    }
+    break;
+  case I_BRA:
+    /* branch always */
+    c->pc = a;
+    break;
+  case I_PHX:
+    /* push X */
+    _push(c, c->x);
+    break;
+  case I_PHY:
+    /* push Y */
+    _push(c, c->y);
+    break;
+  case I_PLX:
+    /* pull X */
+    c->x = _pop(c);
+    _set_zero_flag(c, c->x);
+    _set_negative_flag(c, c->x);
+    break;
+  case I_PLY:
+    /* pull Y */
+    c->y = _pop(c);
+    _set_zero_flag(c, c->y);
+    _set_negative_flag(c, c->y);
+    break;
+  case I_RMB0: case I_RMB1: case I_RMB2: case I_RMB3:
+  case I_RMB4: case I_RMB5: case I_RMB6: case I_RMB7:
+    /* reset (clear) zero page bit n */
+    cpu_write_byte(c, a, b & ~(1 << (instruction - I_RMB0)));
+    break;
+  case I_SMB0: case I_SMB1: case I_SMB2: case I_SMB3:
+  case I_SMB4: case I_SMB5: case I_SMB6: case I_SMB7:
+    /* set zero page bit n */
+    cpu_write_byte(c, a, b | (1 << (instruction - I_SMB0)));
+    break;
+  case I_STP:
+    /* stop the clock until reset */
+    c->halted = TRUE;
+    break;
+  case I_STZ:
+    /* store zero */
+    cpu_write_byte(c, a, 0);
+    break;
+  case I_TRB:
+    /* test and reset bits: Z from A AND memory, then clear A's bits */
+    _set_zero_flag(c, c->a & b);
+    cpu_write_byte(c, a, b & ~c->a);
+    break;
+  case I_TSB:
+    /* test and set bits: Z from A AND memory, then set A's bits */
+    _set_zero_flag(c, c->a & b);
+    cpu_write_byte(c, a, b | c->a);
+    break;
+  case I_WAI:
+    /* wait for interrupt */
+    c->waiting = TRUE;
+    break;
   case I_NOP:
   default:
     /* Do nothing */
@@ -908,14 +1033,9 @@ void cpu_step(cpu *c) {
   }
 
   /* Handle Interrupts - checked after each instruction */
-  if (c->nmi) {
-    c->nmi = FALSE;
-    _service_interrupt(c, NMI_VECTOR, FALSE);
-  } else if (c->irq && !_check_bit(c, IRQ_DISABLE)) {
-    c->irq = FALSE;
-    _service_interrupt(c, IRQ_VECTOR, FALSE);
+  if (!c->waiting) {
+    _handle_interrupts(c);
   }
-  
 }
 
 void cpu_run(cpu *c) {

@@ -71,6 +71,7 @@ typedef struct cpu_s {
   byte sr;
   byte sp;
   bool halted;
+  bool waiting;  /* WAI executed; sleeping until an interrupt */
   bool reset;
   bool irq;
   bool nmi;

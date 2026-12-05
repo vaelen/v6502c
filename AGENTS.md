@@ -148,9 +148,14 @@ supplies firmware.
   regenerates it when `hello.h` is missing or older than `hello.s`.
 - **`V6502C_TRACE` and `V6502C_VERBOSE` are globals in `v6502.c`**, not
   environment variables. The monitor toggles them via `TRACE`/`VERBOSE`.
-- **Unimplemented opcodes silently do nothing.** The `default:` case in
-  `cpu_step`'s switch falls through without warning, so every 65C02-only opcode
-  behaves like a NOP of the right length instead of failing loudly.
+- **There are no illegal opcodes.** All 256 decode as on the W65C02S: the
+  unused ones are 1-, 2- or 3-byte NOPs that read nothing, so a jump into data
+  runs on silently instead of trapping.
+- **`WAI` and `STP` stop the CPU differently.** `WAI` sets `waiting`, and
+  `cpu_step` does nothing until `cpu_irq`/`cpu_nmi`; a masked IRQ still wakes
+  it. `STP` sets `halted`, so `cpu_run` returns, as `cpu_halt()` does.
+- **The CPU variant only changes the decimal-mode V flag.** The 65C02
+  instructions run under `CPU_6502` too.
 - **`__CREATE_PTYS__` is defined in `utils/cli.h`, not on the compiler command
   line.** Grepping the Makefile for it finds nothing, which makes the PTY path
   look dead when it is actually the default.
@@ -160,20 +165,12 @@ supplies firmware.
 
 ## Test Suite
 
-- `tests/cputest.c` — 32 instruction/flag/interrupt/BCD tests
+- `tests/cputest.c` — 45 instruction/flag/interrupt/BCD/65C02 tests
 - `tests/devtest.c` — 27 ACIA, VIA, and file I/O device tests
 - `tests/addrtest.c` — 30 address-range list tests
 - `tests/vmtest.c` — 26 memory map, bank register, and flash tests
 
 Color-coded pass/fail output. `make test` runs all four.
-
-## Incomplete Features
-
-- **No 65C02 opcodes are implemented.** `inst.h` defines BRA, STZ, PHX, PHY,
-  PLX, PLY, STP, WAI, TSB, TRB, and all of BBR/BBS/RMB/SMB, but none of them
-  have a case in the `cpu_step` switch — they decode and then do nothing. The
-  only 65C02 behavior that actually works is the BCD overflow-flag variant. Both
-  65C02 addressing modes *are* implemented; nothing reaches them yet.
 
 ## Code Style
 

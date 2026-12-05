@@ -73,5 +73,11 @@ void test_rotates(void);
 void test_transfers(void);
 void test_cpu_variant_6502(void);
 void test_cpu_variant_65c02(void);
+void test_65c02_bra_stack(void);
+void test_65c02_memory_ops(void);
+void test_65c02_bbr_bbs(void);
+void test_65c02_modes(void);
+void test_65c02_nops(void);
+void test_65c02_wai_stp(void);
 
 #endif
