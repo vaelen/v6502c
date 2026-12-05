@@ -89,23 +89,29 @@ full design; the emulator follows it.
 |---------------|--------------------------------------------------------------|
 | `$0000-$7FFF` | Fixed RAM (BASIC program space starts at `$0400`)            |
 | `$8000-$BFFF` | Window 1: any RAM/ROM bank, set by `$C000` (reset: RAM 0)    |
-| `$C000-$C0FF` | I/O page: 16-byte register window per slot (`$C0n0-$C0nF`)   |
-| `$C100-$CFFF` | Slot firmware: 256-byte ROM page per slot (`$Cn00-$CnFF`)    |
+| `$C000-$C0FF` | I/O page: 32-byte register window per slot (`$C000 + 32n`)   |
+| `$C100-$C1FF` | Reserved                                                     |
+| `$C200-$CFFF` | Slot firmware: 512-byte window per slot (`$C000 + 512n`)     |
 | `$D000-$FFFF` | Window 2: any RAM/ROM bank, set by `$C001` (reset: ROM 0)    |
 
 At reset, ROM bank 0 holds BASIC at `$D000-$F7FF`, the extension ROM (line
 editor, ACIA/file glue) at `$F800-$FFF9`, and the vectors at `$FFFA-$FFFF`.
 
-Slots (Apple II-style; slot *n* = registers `$C0n0` + firmware `$Cn00`):
+Seven slots (Apple II-style; slot *n* = registers `$C000 + 32n` + firmware
+`$C000 + 512n`):
 
 | Slot | Device                                                  |
 |------|---------------------------------------------------------|
 | —    | System registers (`$C000-$C00F`): `$C000`/`$C001` banks |
-| 1    | Serial card: ACIA #1 console `$C010`, ACIA #2 `$C014`   |
-| 2    | VIA — ports, two timers, IRQ (`$C020-$C02F`)            |
+| 1    | Serial card: ACIA #1 console `$C020`, ACIA #2 `$C024`   |
+| 2    | VIA — ports, two timers, IRQ (`$C040-$C04F`)            |
 | 3    | Empty                                                   |
-| 4    | File I/O device — BASIC `LOAD`/`SAVE` (`$C040-$C04F`)   |
-| 5-F  | Empty; available for custom devices                     |
+| 4    | File I/O device — BASIC `LOAD`/`SAVE` (`$C080-$C08F`)   |
+| 5-7  | Empty; available for custom devices                     |
+
+Devices that use fewer than 32 registers leave the top address lines
+undecoded, so their registers repeat through the window (the VIA at `$C050`,
+for example).
 
 Window register format: bit 7 = ROM, bits 4-0 = bank (32 of each). There is
 no bank count register. Slot assignments are hardcoded in

@@ -46,8 +46,9 @@ board's expansion connector.
 |---------------|-------------------------------------------------------|
 | `$0000-$7FFF` | Fixed RAM (32K)                                       |
 | `$8000-$BFFF` | Window 1: any 16K RAM or ROM bank, set by `$C000`     |
-| `$C000-$C0FF` | I/O page: one 16-byte register window per slot        |
-| `$C100-$CFFF` | Slot firmware: one 256-byte page per slot (slots 1-F) |
+| `$C000-$C0FF` | I/O page: one 32-byte register window per slot        |
+| `$C100-$C1FF` | Reserved                                              |
+| `$C200-$CFFF` | Slot firmware: one 512-byte window per slot (1-7)     |
 | `$D000-$FFFF` | Window 2: any 16K RAM or ROM bank, set by `$C001`     |
 
 Window 2 covers `$C000-$FFFF`, but its bottom 4K is never visible: the I/O
@@ -60,31 +61,46 @@ standard configuration MS BASIC runs in.
 
 ## Expansion Slots
 
-`$C000-$CFFF` holds the system registers and fifteen slots. Slot *n* owns:
+`$C000-$CFFF` holds the system registers and seven slots. Slot *n* owns:
 
-| Window              | Address       | Size      | Select line |
-|---------------------|---------------|-----------|-------------|
-| Registers           | `$C0n0-$C0nF` | 16 bytes  | `/SLOTn`    |
-| Firmware (optional) | `$Cn00-$CnFF` | 256 bytes | `/FWn`      |
+| Window              | Start          | Size      | Select line |
+|---------------------|----------------|-----------|-------------|
+| Registers           | `$C000 + 32n`  | 32 bytes  | `/SLOTn`    |
+| Firmware (optional) | `$C000 + 512n` | 512 bytes | `/FWn`      |
 
-`$C000-$C00F` is not a slot: it holds the system registers on the main board,
-selected by `/SYS_REG`. It has no firmware page, because that page would be the
-I/O page itself.
+`$C000-$C01F` is not a slot: it is the main board's system register window,
+selected by `/SYS_REG`. Only `$C000-$C002` are defined; the rest of the window
+is reserved for future registers (see [System Registers](#system-registers)).
+The matching firmware window would overlap the I/O page, so its upper half,
+`$C100-$C1FF`, is reserved too.
 
 | Slot | Registers     | Firmware      | Device                          |
 |------|---------------|---------------|---------------------------------|
-| —    | `$C000-$C00F` | (none)        | System registers (main board)   |
-| 1    | `$C010-$C01F` | `$C100-$C1FF` | Serial card: two 6551 ACIAs     |
-| 2    | `$C020-$C02F` | `$C200-$C2FF` | Parallel port card: 6522 VIA    |
-| 3    | `$C030-$C03F` | `$C300-$C3FF` | RTC card (planned)              |
-| 4    | `$C040-$C04F` | `$C400-$C4FF` | File I/O device (emulator only) |
-| 5-F  | `$C050-$C0FF` | `$C500-$CFFF` | Empty                           |
+| —    | `$C000-$C01F` | (none)        | System registers (main board)   |
+| 1    | `$C020-$C03F` | `$C200-$C3FF` | Serial card: two 6551 ACIAs     |
+| 2    | `$C040-$C05F` | `$C400-$C5FF` | Parallel port card: 6522 VIA    |
+| 3    | `$C060-$C07F` | `$C600-$C7FF` | RTC card (planned)              |
+| 4    | `$C080-$C09F` | `$C800-$C9FF` | File I/O device (emulator only) |
+| 5    | `$C0A0-$C0BF` | `$CA00-$CBFF` | Empty                           |
+| 6    | `$C0C0-$C0DF` | `$CC00-$CDFF` | Empty                           |
+| 7    | `$C0E0-$C0FF` | `$CE00-$CFFF` | Empty                           |
+
+Firmware that indexes its registers with X = 32n (`LDA $C000,X`) runs in any
+slot, and code running in its firmware window finds its own slot number as
+bits 1-3 of the program counter's high byte.
 
 The serial and parallel port cards each have a firmware EEPROM, but no
 firmware has been written for either yet; no other device supplies firmware.
 Any address in `$C000-$CFFF` that no device decodes is reserved. On hardware, a
-read from an empty slot returns `$FF` (the backplane pulls the data bus up); a
-read from `$C002-$C00F` returns whatever is left on the data bus.
+read from an empty slot or a reserved slot address returns `$FF` (the backplane
+pulls the data bus up). A reserved address in `$C000-$C01F` may float or may
+reach a system register on the main board; software must not use it.
+
+A card that needs more than 512 bytes of firmware can page a larger EEPROM
+through its window. A 74HC273 in the card's register window, cleared by
+`/RESET`, drives EEPROM A9 and up, while A8 comes from the bus. If every bank
+repeats the same code in its lower 256 bytes, that half is always visible, so
+the code that switches banks never pages itself out. No card does this yet.
 
 ### Slot Decode
 
@@ -98,18 +114,18 @@ Main board:
            inputs  A=A13  B=A14  C=A15
            enables G1=+5V  /G2A=GND  /G2B=A12
 
-/SYS_REG = 74HC688 /P=Q         ; system registers $C000-$C00F
-           P0-P7 = A4-A11,  Q0-Q7 = GND,  /G = /SLOT_EN
+/SYS_REG = 74HC688 /P=Q         ; system registers $C000-$C01F
+           P0 = GND,  P1-P7 = A5-A11,  Q0-Q7 = GND,  /G = /SLOT_EN
 
 Backplane (slots 1-7):
 
-/FWn     = 74HC138 #1 Yn        ; firmware page $Cn00-$CnFF
-           inputs  A=A8  B=A9  C=A10
-           enables G1=+5V  /G2A=/SLOT_EN  /G2B=A11
+/FWn     = 74HC138 #1 Yn        ; firmware window $C000+512n, 512 bytes
+           inputs  A=A9  B=A10  C=A11
+           enables G1=+5V  /G2A=/SLOT_EN  /G2B=GND
 
-/SLOTn   = 74HC138 #2 Yn        ; slot registers $C0n0-$C0nF, n = 1-7
-           inputs  A=A4  B=A5  C=A6
-           enables G1=+5V  /G2A=/FW0  /G2B=A7
+/SLOTn   = 74HC138 #2 Yn        ; slot registers $C000+32n, 32 bytes, n = 1-7
+           inputs  A=A5  B=A6  C=A7
+           enables G1=+5V  /G2A=/FW0  /G2B=A8
            Y0 not connected
 ```
 
@@ -119,20 +135,19 @@ when A15-A12 = `1100`, so `/SLOT_EN` needs no inverters.
 
 The '688 is an 8-bit comparator. Its `/P=Q` output goes low when it is enabled
 and every P input equals its Q input, so with the Q inputs on GND it is low
-only when `/SLOT_EN` is low and A11-A4 are all zero: `$C000-$C00F`.
+only when `/SLOT_EN` is low and A11-A5 are all zero: `$C000-$C01F`, the same
+32-byte window every slot gets. P0 is tied to GND, so it always matches.
 
-On the backplane, `/FW0` is not a firmware select: page `$C0` is the I/O page,
-and `/FW0` enables the second '138. The second '138's Y0 would select
-`$C000-$C00F`, which belongs to the main board, so it is left unconnected and
-no card can answer there. Tying `/G2B` to A11 on the first '138 and to A7 on
-the second limits the backplane to slots 1-7: pages `$C100-$C7FF` and
-registers `$C010-$C07F`.
+On the backplane, `/FW0` is not a firmware select: it covers `$C000-$C1FF`,
+which holds the I/O page, and it enables the second '138. Tying the second
+'138's `/G2B` to A8 keeps `$C100-$C1FF` from selecting a register window, so
+that page is unused. The second '138's Y0 would select `$C000-$C01F`, which
+holds the main board's system registers, so it is left unconnected and no card
+can answer there.
 
-Slots 8-15 would go on a second backplane with a 74HC154 on A11-A8 in place of
-the first '138 (`/G1` = `/SLOT_EN`, `/G2` = GND, Y8-Y15 = `/FW8`-`/FW15`), and
-a '138 on A6-A4 enabled by `/FW0` and A7 *high* for `/SLOT8`-`/SLOT15`. No such
-board exists yet. Signal names number slots in decimal, and addresses in hex:
-`/SLOT10` selects `$C0A0-$C0AF` and `/FW10` selects `$CA00-$CAFF`.
+The first '138's `/G2B` could equally be tied to A12, which is always low while
+`/SLOT_EN` is; GND is simpler to route. Eight 512-byte windows fill
+`$C000-$CFFF`, so the system has at most seven slots.
 
 None of these selects are qualified by `CLK`. The 6551 and 6522 take `CLK`
 directly on their PHI2 pins, and every other write strobe below is qualified
@@ -150,12 +165,13 @@ separately.
 | `/IRQ`   | From card | Open-drain only; pulled up on the main board |
 | `/NMI`   | From card | Open-drain only; pulled up on the main board |
 | RDY      | Bidir     | Open-drain only; pulled up on the main board |
-| `/SLOTn` | To card   | Register window `$C0n0-$C0nF`                |
-| `/FWn`   | To card   | Firmware page `$Cn00-$CnFF`                  |
+| `/SLOTn` | To card   | Register window, 32 bytes at `$C000 + 32n`   |
+| `/FWn`   | To card   | Firmware window, 512 bytes at `$C000 + 512n` |
 | +5V, GND |           |                                              |
 
-A card reads its registers with `/SLOTn` and A0-A3, and its firmware ROM with
-`/FWn` and A0-A7. The rest of the address bus is there for cards that want to
+A card reads its registers with `/SLOTn` and A0-A4, and its firmware ROM with
+`/FWn` and A0-A8. A card that needs fewer than 32 registers can leave the top
+address lines undecoded, so its registers repeat through the window. The rest of the address bus is there for cards that want to
 watch the whole bus, such as a bus monitor or debugger. A card can't put memory
 outside its slot windows: there is no `/INHIBIT` line to disable the main
 board's RAM and ROM, and no DMA. A card that needs a lot of storage, like a
@@ -230,7 +246,7 @@ DIR = OR(OR(NOT R/W, /SLOT_EN), NOT /SYS_REG)        ; 74HC32, 74HC04
   every cycle except a read from a card, so a card watching the bus sees the
   data of every write and of every onboard read too.
 - `DIR` is low (B to A, connector to CPU) only when R/W = 1, `/SLOT_EN` is low
-  and `/SYS_REG` is high: a read from `$C010-$CFFF`. Leaving `/SYS_REG` out
+  and `/SYS_REG` is high: a read from `$C020-$CFFF`. Leaving `/SYS_REG` out
   would make the '245 fight the system register readback '541s.
 - The onboard RAM and flash are disabled throughout `$C000-$CFFF`, so nothing
   else drives the CPU's data bus while the '245 does.
@@ -238,7 +254,7 @@ DIR = OR(OR(NOT R/W, /SLOT_EN), NOT /SYS_REG)        ; 74HC32, 74HC04
   on the main board only; the backplane must not add its own.
 - A series resistor of about 33Ω at the CLK buffer's output damps ringing on
   the cable.
-- Nothing that answers in `$C010-$CFFF` may sit on the CPU side of the
+- Nothing that answers in `$C020-$CFFF` may sit on the CPU side of the
   buffers. A future onboard device goes on the connector side, wired like a
   card.
 
@@ -306,7 +322,7 @@ and 30 usable RAM banks.
 | `$C000`       | R/W | Window 1 bank (`$8000-$BFFF`) | `$00` (RAM 0) |
 | `$C001`       | R/W | Window 2 bank (`$C000-$FFFF`) | `$80` (ROM 0) |
 | `$C002`       | W   | POST code (LEDs)              | `$00` (off)   |
-| `$C003-$C00F` | —   | Reserved                      |               |
+| `$C003-$C01F` | —   | Reserved                      |               |
 
 Both window registers use the same format:
 
@@ -449,12 +465,13 @@ programming or erasing. The flash's 4K sectors line up with `$D000`, `$E000` and
 ### Serial Card (slot 1)
 
 The serial card carries two W65C51N ACIAs, each with its own port. A2 picks the
-ACIA and A3 is not decoded, so each ACIA's four registers appear twice:
+ACIA and A3-A4 are not decoded, so each ACIA's four registers appear four
+times. Software uses the first copy:
 
-| ACIA | Registers                    | Use     |
-|------|------------------------------|---------|
-| #1   | `$C010-$C013`, `$C018-$C01B` | Console |
-| #2   | `$C014-$C017`, `$C01C-$C01F` | Spare   |
+| ACIA | Registers     | Copies                                      | Use     |
+|------|---------------|---------------------------------------------|---------|
+| #1   | `$C020-$C023` | `$C028-$C02B`, `$C030-$C033`, `$C038-$C03B` | Console |
+| #2   | `$C024-$C027` | `$C02C-$C02F`, `$C034-$C037`, `$C03C-$C03F` | Spare   |
 
 Both ACIAs are wired the same way except for CS0:
 
@@ -487,10 +504,10 @@ for CTS: the ACIA's transmitter stops while `/CTS` is high, and an unplugged
 RS-232 input otherwise reads as deasserted. A connected device still controls
 all three lines.
 
-The card's firmware page, `$C100-$C1FF`, is a 28C256 (or pin-compatible
-28C64B) EEPROM programmed off the board. A0-A7 come from the bus and its other
+The card's firmware window, `$C200-$C3FF`, is a 28C256 (or pin-compatible
+28C64B) EEPROM programmed off the board. A0-A8 come from the bus and its other
 address lines are tied to GND; `/CE` is `/FW1`, `/OE` is NOT R/W, and `/WE` is
-tied high. Both ACIAs share the one page.
+tied high. Both ACIAs share the one window.
 
 **Transmit bug:** the W65C51N's status register always reports the transmit
 buffer as empty (bit 4 set), even while a byte is still being sent. The
@@ -503,8 +520,10 @@ ACIA reports the bit correctly.
 ### Parallel Port Card (slot 2)
 
 The parallel port card carries a W65C22N VIA, a PC-style printer port on a
-female DB25, and a firmware EEPROM. The VIA's sixteen registers fill the slot's
-register window exactly, so it needs no decode logic:
+female DB25, and a firmware EEPROM. The VIA's sixteen registers fill half the
+slot's register window, so it needs no decode logic. A4 is not decoded, so the
+registers appear at `$C040-$C04F` and again at `$C050-$C05F`; software uses the
+first copy:
 
 | Pin      | Connection    |
 |----------|---------------|
@@ -552,7 +571,7 @@ it. Port A carries the data, because CA1 and CA2 are port A's handshake lines:
 - With no printer connected, the inputs read: BUSY = 1, PE = 1, `/ERROR` = 1
   and SELECT = 0. SELECT = 0 with BUSY = 1 means "no printer", so software
   waits or times out instead of sending data into nothing.
-- To send a byte, write it to ORA at `$C02F` (the address that skips the
+- To send a byte, write it to ORA at `$C04F` (the address that skips the
   handshake), then pull CA2 low and back high through the PCR. In CA2's pulse
   mode the strobe would fall on the same cycle that the data changes, which
   breaks the Centronics minimum of 0.5 µs data setup time; doing it in
@@ -589,16 +608,17 @@ cycles, so its timer intervals differ.
 
 #### Firmware EEPROM
 
-The firmware page, `$C200-$C2FF`, is a 28C256 wired like the serial card's:
-A0-A7 come from the bus and its other address lines are tied to GND; `/CE` is
+The firmware window, `$C400-$C5FF`, is a 28C256 wired like the serial card's:
+A0-A8 come from the bus and its other address lines are tied to GND; `/CE` is
 `/FW2`, `/OE` is NOT R/W from a 74HC04, and `/WE` is tied high.
 
 ### File I/O Device (slot 4)
 
 The file I/O device that backs BASIC's `LOAD` and `SAVE` exists only in the
 emulator. Real hardware could provide the same 16 registers with a
-microcontroller and an SD card, but no such design exists yet. Slot 4 is empty
-on a board without one.
+microcontroller and an SD card, but no such design exists yet. Its registers
+are at `$C080-$C08F`; as on the other cards, A4 is not decoded, so they repeat
+at `$C090-$C09F`. Slot 4 is empty on a board without one.
 
 ## CPU, Clock and Reset
 
@@ -672,9 +692,11 @@ GND --+-------------------+-------- 555 pin 1 (GND)
   '139 write half's Y2, and `/CLR` is on `/RESET`, so every POST LED goes dark
   at reset. Firmware writes a code at each stage of startup; if it hangs, the
   LEDs show the last stage it reached. The codes are up to the firmware.
-- A read from `$C002` returns whatever is left on the data bus. The '139
-  decodes only A1-A0, so the register also answers at `$C006`, `$C00A` and
-  `$C00E`; software uses `$C002`.
+- A read from `$C002` returns whatever is left on the data bus.
+- The '139 decodes only A1-A0, so the three registers repeat every four bytes
+  through `$C01F`. That is an accident of the decode, not part of the design:
+  the addresses are reserved for future registers, and software must use only
+  `$C000-$C002`. The emulator reads `$FF` from them and ignores writes.
 - Use high-efficiency LEDs at about 2.5 mA, around 1.2K for red or green. Eight
   '273 outputs at that current stay well inside the 74HC package limit.
 - A two-digit hex POST display would need hex-to-7-segment decoders, which are
@@ -777,14 +799,14 @@ Backplane and cards:
 
 ## Emulator Differences
 
-| Area             | Hardware                                       | Emulator                                                  |
-|------------------|------------------------------------------------|-----------------------------------------------------------|
-| Unmapped `$Cxxx` | Empty slots read `$FF`; `$C002-$C00F` floats   | Reads `$FF`, writes ignored                               |
-| POST register    | `$C002` latches a code onto 8 LEDs             | Not implemented; writes ignored                           |
-| Flash writes     | Ignored unless preceded by the unlock sequence | Program, erase and ID commands; busy time in instructions |
-| Flash `/WE`      | Jumper can disable writes                      | Always write-enabled                                      |
-| VIA timers       | Count `CLK` cycles                             | Count instructions                                        |
-| ACIA status      | W65C51N transmit bug                           | Correct status                                            |
-| File I/O device  | Not built                                      | Slot 4                                                    |
-| Card firmware    | EEPROMs at `$C100-$C1FF` and `$C200-$C2FF`     | Not implemented; reads `$FF`                              |
-| RTC card         | Planned for slot 3; not designed yet           | Not implemented; slot 3 reads `$FF`                       |
+| Area             | Hardware                                                            | Emulator                                                  |
+|------------------|---------------------------------------------------------------------|-----------------------------------------------------------|
+| Unmapped `$Cxxx` | Empty slots read `$FF`; `$C003-$C01F` repeat `$C000-$C002` or float | Reads `$FF`, writes ignored                               |
+| POST register    | `$C002` latches a code onto 8 LEDs                                  | Not implemented; writes ignored                           |
+| Flash writes     | Ignored unless preceded by the unlock sequence                      | Program, erase and ID commands; busy time in instructions |
+| Flash `/WE`      | Jumper can disable writes                                           | Always write-enabled                                      |
+| VIA timers       | Count `CLK` cycles                                                  | Count instructions                                        |
+| ACIA status      | W65C51N transmit bug                                                | Correct status                                            |
+| File I/O device  | Not built                                                           | Slot 4                                                    |
+| Card firmware    | EEPROMs at `$C200-$C3FF` and `$C400-$C5FF`                          | Not implemented; reads `$FF`                              |
+| RTC card         | Planned for slot 3; not designed yet                                | Not implemented; slot 3 reads `$FF`                       |

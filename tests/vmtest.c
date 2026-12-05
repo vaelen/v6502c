@@ -131,10 +131,13 @@ static void test_unmapped_slot_space(void) {
     vmachine_t m;
     int ok;
     setup(&m, image, sizeof(image));
-    ok = machine_read(&m, 0xC003) == 0xFF &&
-         machine_read(&m, 0xC030) == 0xFF &&
-         machine_read(&m, 0xC050) == 0xFF &&
-         machine_read(&m, 0xC100) == 0xFF &&
+    ok = machine_read(&m, 0xC003) == 0xFF &&   /* reserved system register */
+         machine_read(&m, 0xC010) == 0xFF &&   /* reserved, below slot 1 */
+         machine_read(&m, 0xC060) == 0xFF &&   /* slot 3, empty */
+         machine_read(&m, 0xC0FF) == 0xFF &&   /* slot 7, empty */
+         machine_read(&m, 0xC100) == 0xFF &&   /* reserved page */
+         machine_read(&m, 0xC1FF) == 0xFF &&
+         machine_read(&m, 0xC200) == 0xFF &&   /* slot 1 firmware, none */
          machine_read(&m, 0xCFFF) == 0xFF;
     machine_write(&m, 0xC100, 0x12);
     machine_write(&m, 0xCFFF, 0x13);
@@ -148,21 +151,28 @@ static void test_unmapped_slot_space(void) {
     cleanup_vmachine(&m);
 }
 
-/* Slot 1 holds two ACIAs: A2 picks one, A3 is ignored. Slot 2 holds the VIA. */
+/* Slot 1 holds two ACIAs: A2 picks one, A3-A4 are ignored. Slot 2 holds the
+   VIA and slot 4 the file I/O device, both with A4 ignored. */
 static void test_slot_devices(void) {
     vmachine_t m;
     int ok;
     setup(&m, image, sizeof(image));
-    machine_write(&m, 0xC012, 0x0B);   /* ACIA #1 command */
-    machine_write(&m, 0xC016, 0x09);   /* ACIA #2 command */
-    machine_write(&m, 0xC022, 0x5A);   /* VIA DDRB */
-    ok = machine_read(&m, 0xC012) == 0x0B &&
-         machine_read(&m, 0xC01A) == 0x0B &&
-         machine_read(&m, 0xC016) == 0x09 &&
-         machine_read(&m, 0xC01E) == 0x09 &&
-         machine_read(&m, 0xC022) == 0x5A;
-    check("slot 1 dual acia and slot 2 via", ok,
-          "ACIAs not at $C010/$C014 with A3 mirrors, or VIA not at $C020");
+    machine_write(&m, 0xC022, 0x0B);   /* ACIA #1 command */
+    machine_write(&m, 0xC026, 0x09);   /* ACIA #2 command */
+    machine_write(&m, 0xC042, 0x5A);   /* VIA DDRB */
+    machine_write(&m, 0xC082, 0x03);   /* file I/O filename index */
+    ok = machine_read(&m, 0xC022) == 0x0B &&
+         machine_read(&m, 0xC02A) == 0x0B &&
+         machine_read(&m, 0xC03A) == 0x0B &&
+         machine_read(&m, 0xC026) == 0x09 &&
+         machine_read(&m, 0xC03E) == 0x09 &&
+         machine_read(&m, 0xC042) == 0x5A &&
+         machine_read(&m, 0xC052) == 0x5A &&
+         machine_read(&m, 0xC082) == 0x03 &&
+         machine_read(&m, 0xC092) == 0x03;
+    check("slot 1 dual acia, slot 2 via, slot 4 file i/o", ok,
+          "ACIAs not at $C020/$C024 with mirrors, VIA not at $C040/$C050, "
+          "or file I/O not at $C080/$C090");
     cleanup_vmachine(&m);
 }
 

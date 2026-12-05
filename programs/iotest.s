@@ -1,11 +1,11 @@
 ; iotest.s - Serial port echo program
-; Polls the primary ACIA at $C010 and echoes received characters back
+; Polls the primary ACIA at $C020 and echoes received characters back
 
         .org $D000
 
-; ACIA registers (primary at $C010-$C01F)
-ACIA_DATA   = $C010     ; Data register (read/write)
-ACIA_STATUS = $C011     ; Status register (read-only)
+; ACIA registers (primary at $C020-$C023, in slot 1)
+ACIA_DATA   = $C020     ; Data register (read/write)
+ACIA_STATUS = $C021     ; Status register (read-only)
 
 ; Status register bits
 PE          = $01       ; Bit 0: Parity Error

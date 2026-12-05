@@ -159,8 +159,9 @@ The default machine uses an Apple II-inspired memory layout:
 | `$0100-$01FF` | Stack                                           |
 | `$0200-$7FFF` | Fixed RAM (BASIC programs start at `$0400`)     |
 | `$8000-$BFFF` | Window 1: RAM or ROM bank set by `$C000`        |
-| `$C000-$C0FF` | I/O page: one 16-byte register window per slot  |
-| `$C100-$CFFF` | Slot firmware: one 256-byte ROM page per slot   |
+| `$C000-$C0FF` | I/O page: one 32-byte register window per slot  |
+| `$C100-$C1FF` | Reserved                                        |
+| `$C200-$CFFF` | Slot firmware: one 512-byte window per slot     |
 | `$D000-$FFFF` | Window 2: RAM or ROM bank set by `$C001`        |
 
 At reset, window 1 shows RAM bank 0 and window 2 shows ROM bank 0:
@@ -196,18 +197,25 @@ safely.
 
 ### Expansion Slots
 
-`$C000-$CFFF` holds the system registers and fifteen expansion slots, modeled on
-the Apple II slot design. A device in slot *n* owns the register window
-`$C0n0-$C0nF` and may optionally supply firmware in `$Cn00-$CnFF`:
+`$C000-$CFFF` holds the system registers and seven expansion slots, modeled on
+the Apple II slot design. A device in slot *n* owns the 32-byte register window
+at `$C000 + 32n` and may optionally supply firmware in the 512-byte window at
+`$C000 + 512n`:
 
 | Slot  | Registers     | Firmware      | Device                    |
 |-------|---------------|---------------|---------------------------|
-| —     | `$C000-$C00F` | (none)        | System registers (banks)  |
-| 1     | `$C010-$C01F` | `$C100-$C1FF` | Two 6551 ACIAs (serial)   |
-| 2     | `$C020-$C02F` | `$C200-$C2FF` | 6522 VIA                  |
-| 3     | `$C030-$C03F` | `$C300-$C3FF` | Empty                     |
-| 4     | `$C040-$C04F` | `$C400-$C4FF` | File I/O device           |
-| 5-F   | `$C050-$C0FF` | `$C500-$CFFF` | Empty                     |
+| —     | `$C000-$C01F` | (none)        | System registers (banks)  |
+| 1     | `$C020-$C03F` | `$C200-$C3FF` | Two 6551 ACIAs (serial)   |
+| 2     | `$C040-$C05F` | `$C400-$C5FF` | 6522 VIA                  |
+| 3     | `$C060-$C07F` | `$C600-$C7FF` | Empty                     |
+| 4     | `$C080-$C09F` | `$C800-$C9FF` | File I/O device           |
+| 5     | `$C0A0-$C0BF` | `$CA00-$CBFF` | Empty                     |
+| 6     | `$C0C0-$C0DF` | `$CC00-$CDFF` | Empty                     |
+| 7     | `$C0E0-$C0FF` | `$CE00-$CFFF` | Empty                     |
+
+Only `$C000-$C00F` holds system registers; `$C010-$C01F` and `$C100-$C1FF` are
+reserved. A device with fewer than 32 registers repeats them through its
+window.
 
 Slot assignments are fixed; any empty slot is available for a custom device.
 Slot space that no device decodes is reserved: it reads `$FF`, and writes to it
@@ -217,17 +225,17 @@ are ignored.
 
 ### MOS 6551 ACIA
 
-Two instances, both on the serial card in slot 1. The primary at `$C010`
-carries the console; the secondary at `$C014` has no backing stream in the
+Two instances, both on the serial card in slot 1. The primary at `$C020`
+carries the console; the secondary at `$C024` has no backing stream in the
 default build and always reports that no data is ready. Each ACIA's registers
-repeat 8 bytes higher (`$C018` and `$C01C`), as on the hardware.
+repeat every 8 bytes through `$C03F`, as on the hardware.
 
 | Address | Register                                    |
 |---------|---------------------------------------------|
-| `$C010` | Data — receive on read, transmit on write   |
-| `$C011` | Status on read, programmed reset on write   |
-| `$C012` | Command                                     |
-| `$C013` | Control                                     |
+| `$C020` | Data — receive on read, transmit on write   |
+| `$C021` | Status on read, programmed reset on write   |
+| `$C022` | Command                                     |
+| `$C023` | Control                                     |
 
 Status register bits:
 
@@ -244,44 +252,45 @@ Status register bits:
 
 ### MOS 6522 VIA
 
-Located at `$C020-$C02F`, with two 16-bit timers and interrupt support.
+Located at `$C040-$C04F`, with two 16-bit timers and interrupt support. The
+registers repeat at `$C050-$C05F`.
 
 | Address | Register                        |
 |---------|---------------------------------|
-| `$C020` | Port B                          |
-| `$C021` | Port A                          |
-| `$C022` | Data direction B                |
-| `$C023` | Data direction A                |
-| `$C024` | Timer 1 counter low             |
-| `$C025` | Timer 1 counter high            |
-| `$C026` | Timer 1 latch low               |
-| `$C027` | Timer 1 latch high              |
-| `$C028` | Timer 2 counter low             |
-| `$C029` | Timer 2 counter high            |
-| `$C02A` | Shift register                  |
-| `$C02B` | Auxiliary control (timer modes) |
-| `$C02C` | Peripheral control              |
-| `$C02D` | Interrupt flag register         |
-| `$C02E` | Interrupt enable register       |
-| `$C02F` | Port A, no handshake            |
+| `$C040` | Port B                          |
+| `$C041` | Port A                          |
+| `$C042` | Data direction B                |
+| `$C043` | Data direction A                |
+| `$C044` | Timer 1 counter low             |
+| `$C045` | Timer 1 counter high            |
+| `$C046` | Timer 1 latch low               |
+| `$C047` | Timer 1 latch high              |
+| `$C048` | Timer 2 counter low             |
+| `$C049` | Timer 2 counter high            |
+| `$C04A` | Shift register                  |
+| `$C04B` | Auxiliary control (timer modes) |
+| `$C04C` | Peripheral control              |
+| `$C04D` | Interrupt flag register         |
+| `$C04E` | Interrupt enable register       |
+| `$C04F` | Port A, no handshake            |
 
 Timers count down once per instruction rather than once per clock cycle, since
 the emulator is not cycle-accurate.
 
 ### File I/O Device
 
-Located at `$C040-$C04F`, this is a made-up device that gives MS BASIC `LOAD`
+Located at `$C080-$C08F` (repeated at `$C090-$C09F`), this is a made-up device that gives MS BASIC `LOAD`
 and `SAVE`. A filename is written one character at a time, then a command byte
 opens, transfers, and closes the file.
 
 | Address | Register                                  |
 |---------|-------------------------------------------|
-| `$C040` | Status on read, command on write          |
-| `$C041` | Data — read a byte, or write a byte       |
-| `$C042` | Filename index                            |
-| `$C043` | Filename character at the current index   |
+| `$C080` | Status on read, command on write          |
+| `$C081` | Data — read a byte, or write a byte       |
+| `$C082` | Filename index                            |
+| `$C083` | Filename character at the current index   |
 
-Commands written to `$C040`:
+Commands written to `$C080`:
 
 | Value | Command        |
 |-------|----------------|
@@ -292,7 +301,7 @@ Commands written to `$C040`:
 | `$04` | Write byte     |
 | `$05` | Close file     |
 
-Status bits read from `$C040`:
+Status bits read from `$C080`:
 
 | Bit | Mask  | Meaning     |
 |-----|-------|-------------|

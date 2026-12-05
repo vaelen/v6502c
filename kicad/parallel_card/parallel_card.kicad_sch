@@ -6054,12 +6054,6 @@
 		(uuid "0476da65-40a7-4685-9321-69c4549b823e")
 	)
 	(junction
-		(at 40.64 125.73)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "0d030ac4-ea2a-4f20-9c61-eaff4dbed94f")
-	)
-	(junction
 		(at 40.64 129.54)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -6226,10 +6220,6 @@
 		(uuid "6ee99b0f-80d3-4cc8-ac74-c561eed81bc2")
 	)
 	(no_connect
-		(at 62.23 58.42)
-		(uuid "9b03318b-0a70-48e8-8e8f-6950795d2e4c")
-	)
-	(no_connect
 		(at 62.23 71.12)
 		(uuid "9ea470fd-6356-433d-ada5-b6c02a3049ef")
 	)
@@ -6356,16 +6346,6 @@
 			(type default)
 		)
 		(uuid "0b04066f-1aaa-485b-bbfd-a5dacba76f2e")
-	)
-	(wire
-		(pts
-			(xy 40.64 123.19) (xy 40.64 125.73)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0b82ceda-0249-461d-b9ea-71dd709c1bdb")
 	)
 	(wire
 		(pts
@@ -6656,6 +6636,16 @@
 			(type default)
 		)
 		(uuid "2b3a2b30-2247-4d2a-9096-2915ece31daa")
+	)
+	(wire
+		(pts
+			(xy 34.29 123.19) (xy 40.64 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2b82c381-99b3-49f1-8f7a-aac1e35d6398")
 	)
 	(wire
 		(pts
@@ -7789,6 +7779,16 @@
 	)
 	(wire
 		(pts
+			(xy 68.58 58.42) (xy 62.23 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cc25f8b7-e43f-449e-8ce4-011edbe42db6")
+	)
+	(wire
+		(pts
 			(xy 208.28 76.2) (xy 226.06 76.2)
 		)
 		(stroke
@@ -8307,6 +8307,16 @@
 		)
 		(uuid "55046e35-cf64-4d63-98c4-f838416c9bb2")
 	)
+	(label "A8"
+		(at 34.29 123.19 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "62712b1d-99e0-4c9b-9dd5-db83176d1f03")
+	)
 	(label "R{slash}~{W}"
 		(at 92.71 115.57 0)
 		(effects
@@ -8456,6 +8466,16 @@
 			(justify left bottom)
 		)
 		(uuid "96d9a6c1-a765-4aea-8e11-8f891893ff68")
+	)
+	(label "A8"
+		(at 68.58 58.42 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "97e6e173-9005-486a-af6d-10502093c292")
 	)
 	(label "A1"
 		(at 43.18 50.8 0)
@@ -10876,28 +10896,28 @@
 			)
 		)
 		(pin "4"
-			(uuid "60d3a265-3140-4b6a-af61-2a52e206395e")
+			(uuid "60d3a265-3140-4b6a-af61-2a52e206395f")
 		)
 		(pin "6"
-			(uuid "5b480292-1ba3-4a31-86b6-2afabbf2eb23")
+			(uuid "5b480292-1ba3-4a31-86b6-2afabbf2eb24")
 		)
 		(pin "1"
-			(uuid "d890af23-c4e0-462d-ade2-7c96e3520301")
+			(uuid "d890af23-c4e0-462d-ade2-7c96e3520302")
 		)
 		(pin "8"
-			(uuid "455ffd93-b659-48c9-99f7-b7866a5e1a6a")
+			(uuid "455ffd93-b659-48c9-99f7-b7866a5e1a6b")
 		)
 		(pin "5"
-			(uuid "bfbac959-3354-4201-80a8-78cba9376f5d")
+			(uuid "bfbac959-3354-4201-80a8-78cba9376f5e")
 		)
 		(pin "7"
-			(uuid "a4696a18-2dd2-47f2-9bad-68d7deb094ba")
+			(uuid "a4696a18-2dd2-47f2-9bad-68d7deb094bb")
 		)
 		(pin "3"
-			(uuid "a8991dfd-1c31-4a44-9ba8-5fc910d4dc62")
+			(uuid "a8991dfd-1c31-4a44-9ba8-5fc910d4dc63")
 		)
 		(pin "2"
-			(uuid "7ad74d64-c7f7-4390-a3f2-f5af5758f7f9")
+			(uuid "7ad74d64-c7f7-4390-a3f2-f5af5758f7fa")
 		)
 		(instances
 			(project "parallel_card"
@@ -11249,28 +11269,28 @@
 			)
 		)
 		(pin "4"
-			(uuid "60d3a265-3140-4b6a-af61-2a52e206395e")
+			(uuid "60d3a265-3140-4b6a-af61-2a52e2063960")
 		)
 		(pin "6"
-			(uuid "5b480292-1ba3-4a31-86b6-2afabbf2eb23")
+			(uuid "5b480292-1ba3-4a31-86b6-2afabbf2eb25")
 		)
 		(pin "1"
-			(uuid "d890af23-c4e0-462d-ade2-7c96e3520301")
+			(uuid "d890af23-c4e0-462d-ade2-7c96e3520303")
 		)
 		(pin "8"
-			(uuid "455ffd93-b659-48c9-99f7-b7866a5e1a6a")
+			(uuid "455ffd93-b659-48c9-99f7-b7866a5e1a6c")
 		)
 		(pin "5"
-			(uuid "bfbac959-3354-4201-80a8-78cba9376f5d")
+			(uuid "bfbac959-3354-4201-80a8-78cba9376f5f")
 		)
 		(pin "7"
-			(uuid "a4696a18-2dd2-47f2-9bad-68d7deb094ba")
+			(uuid "a4696a18-2dd2-47f2-9bad-68d7deb094bc")
 		)
 		(pin "3"
-			(uuid "a8991dfd-1c31-4a44-9ba8-5fc910d4dc62")
+			(uuid "a8991dfd-1c31-4a44-9ba8-5fc910d4dc64")
 		)
 		(pin "2"
-			(uuid "7ad74d64-c7f7-4390-a3f2-f5af5758f7f9")
+			(uuid "7ad74d64-c7f7-4390-a3f2-f5af5758f7fb")
 		)
 		(instances
 			(project "parallel_card"
@@ -11426,28 +11446,28 @@
 			)
 		)
 		(pin "4"
-			(uuid "381af123-8b72-48cd-9c20-83d149054c12")
+			(uuid "381af123-8b72-48cd-9c20-83d149054c13")
 		)
 		(pin "3"
-			(uuid "4bd81a87-0db0-43cd-8930-b087cb7def14")
+			(uuid "4bd81a87-0db0-43cd-8930-b087cb7def15")
 		)
 		(pin "6"
-			(uuid "a6248311-e79d-4589-94b4-caa202386515")
+			(uuid "a6248311-e79d-4589-94b4-caa202386516")
 		)
 		(pin "1"
-			(uuid "bf2e0314-9ee7-4626-a912-df10eeefe77d")
+			(uuid "bf2e0314-9ee7-4626-a912-df10eeefe77e")
 		)
 		(pin "5"
-			(uuid "57f8bc27-8a34-470b-ac00-f5ec334dcb52")
+			(uuid "57f8bc27-8a34-470b-ac00-f5ec334dcb53")
 		)
 		(pin "7"
-			(uuid "cce2e63d-d927-4f58-8fef-77828d36da8d")
+			(uuid "cce2e63d-d927-4f58-8fef-77828d36da8e")
 		)
 		(pin "8"
-			(uuid "eaf0aec3-f5c7-4b75-813f-3b189a8f449b")
+			(uuid "eaf0aec3-f5c7-4b75-813f-3b189a8f449c")
 		)
 		(pin "2"
-			(uuid "ab4c653d-9659-4fe0-b842-2b57f32620fa")
+			(uuid "ab4c653d-9659-4fe0-b842-2b57f32620fb")
 		)
 		(instances
 			(project "parallel_card"
@@ -11797,28 +11817,28 @@
 			)
 		)
 		(pin "7"
-			(uuid "5a1ede67-ae87-4a75-a327-d6ae3f68da79")
+			(uuid "5a1ede67-ae87-4a75-a327-d6ae3f68da7a")
 		)
 		(pin "3"
-			(uuid "1e24652d-637f-4ed2-8db0-a366ffcc6919")
+			(uuid "1e24652d-637f-4ed2-8db0-a366ffcc691a")
 		)
 		(pin "2"
-			(uuid "f8e5b75b-3efc-4bec-9bbb-c9ec1720e9c8")
+			(uuid "f8e5b75b-3efc-4bec-9bbb-c9ec1720e9c9")
 		)
 		(pin "8"
-			(uuid "a5117c6a-fd6d-4533-a9f8-a5f0959feddd")
+			(uuid "a5117c6a-fd6d-4533-a9f8-a5f0959fedde")
 		)
 		(pin "5"
-			(uuid "f69a4bfb-dd57-4ee9-8c69-2f1c4901a2c3")
+			(uuid "f69a4bfb-dd57-4ee9-8c69-2f1c4901a2c4")
 		)
 		(pin "6"
-			(uuid "154283a5-b21f-4ff2-ac6b-a7413785e909")
+			(uuid "154283a5-b21f-4ff2-ac6b-a7413785e90a")
 		)
 		(pin "4"
-			(uuid "22e5327e-a91c-4cdb-8238-a0dc9e3b1712")
+			(uuid "22e5327e-a91c-4cdb-8238-a0dc9e3b1713")
 		)
 		(pin "1"
-			(uuid "92d2c97d-2368-48b6-8f62-efde92059cdc")
+			(uuid "92d2c97d-2368-48b6-8f62-efde92059cdd")
 		)
 		(instances
 			(project "parallel_card"
@@ -12324,28 +12344,28 @@
 			)
 		)
 		(pin "7"
-			(uuid "5a1ede67-ae87-4a75-a327-d6ae3f68da79")
+			(uuid "5a1ede67-ae87-4a75-a327-d6ae3f68da7b")
 		)
 		(pin "3"
-			(uuid "1e24652d-637f-4ed2-8db0-a366ffcc6919")
+			(uuid "1e24652d-637f-4ed2-8db0-a366ffcc691b")
 		)
 		(pin "2"
-			(uuid "f8e5b75b-3efc-4bec-9bbb-c9ec1720e9c8")
+			(uuid "f8e5b75b-3efc-4bec-9bbb-c9ec1720e9ca")
 		)
 		(pin "8"
-			(uuid "a5117c6a-fd6d-4533-a9f8-a5f0959feddd")
+			(uuid "a5117c6a-fd6d-4533-a9f8-a5f0959feddf")
 		)
 		(pin "5"
-			(uuid "f69a4bfb-dd57-4ee9-8c69-2f1c4901a2c3")
+			(uuid "f69a4bfb-dd57-4ee9-8c69-2f1c4901a2c5")
 		)
 		(pin "6"
-			(uuid "154283a5-b21f-4ff2-ac6b-a7413785e909")
+			(uuid "154283a5-b21f-4ff2-ac6b-a7413785e90b")
 		)
 		(pin "4"
-			(uuid "22e5327e-a91c-4cdb-8238-a0dc9e3b1712")
+			(uuid "22e5327e-a91c-4cdb-8238-a0dc9e3b1714")
 		)
 		(pin "1"
-			(uuid "92d2c97d-2368-48b6-8f62-efde92059cdc")
+			(uuid "92d2c97d-2368-48b6-8f62-efde92059cde")
 		)
 		(instances
 			(project "parallel_card"
@@ -12579,28 +12599,28 @@
 			)
 		)
 		(pin "4"
-			(uuid "60d3a265-3140-4b6a-af61-2a52e206395e")
+			(uuid "60d3a265-3140-4b6a-af61-2a52e2063961")
 		)
 		(pin "6"
-			(uuid "5b480292-1ba3-4a31-86b6-2afabbf2eb23")
+			(uuid "5b480292-1ba3-4a31-86b6-2afabbf2eb26")
 		)
 		(pin "1"
-			(uuid "d890af23-c4e0-462d-ade2-7c96e3520301")
+			(uuid "d890af23-c4e0-462d-ade2-7c96e3520304")
 		)
 		(pin "8"
-			(uuid "455ffd93-b659-48c9-99f7-b7866a5e1a6a")
+			(uuid "455ffd93-b659-48c9-99f7-b7866a5e1a6d")
 		)
 		(pin "5"
-			(uuid "bfbac959-3354-4201-80a8-78cba9376f5d")
+			(uuid "bfbac959-3354-4201-80a8-78cba9376f60")
 		)
 		(pin "7"
-			(uuid "a4696a18-2dd2-47f2-9bad-68d7deb094ba")
+			(uuid "a4696a18-2dd2-47f2-9bad-68d7deb094bd")
 		)
 		(pin "3"
-			(uuid "a8991dfd-1c31-4a44-9ba8-5fc910d4dc62")
+			(uuid "a8991dfd-1c31-4a44-9ba8-5fc910d4dc65")
 		)
 		(pin "2"
-			(uuid "7ad74d64-c7f7-4390-a3f2-f5af5758f7f9")
+			(uuid "7ad74d64-c7f7-4390-a3f2-f5af5758f7fc")
 		)
 		(instances
 			(project "parallel_card"
@@ -13228,28 +13248,28 @@
 			)
 		)
 		(pin "1"
-			(uuid "a4dbbc34-6ba1-42c1-9c55-02784176a371")
+			(uuid "a4dbbc34-6ba1-42c1-9c55-02784176a372")
 		)
 		(pin "8"
-			(uuid "bbb8cbcc-0d98-4eb4-8816-c50d765c1678")
+			(uuid "bbb8cbcc-0d98-4eb4-8816-c50d765c1679")
 		)
 		(pin "5"
-			(uuid "6432b367-873c-448d-8562-9dcf2d0d2cd1")
+			(uuid "6432b367-873c-448d-8562-9dcf2d0d2cd2")
 		)
 		(pin "2"
-			(uuid "7c3e5447-4eea-4545-9f36-0f0d381393ef")
+			(uuid "7c3e5447-4eea-4545-9f36-0f0d381393f0")
 		)
 		(pin "3"
-			(uuid "149c3995-8fba-47cd-8023-e54b42ed6b9a")
+			(uuid "149c3995-8fba-47cd-8023-e54b42ed6b9b")
 		)
 		(pin "6"
-			(uuid "c0113fbd-b666-4cb7-b258-53e996387f40")
+			(uuid "c0113fbd-b666-4cb7-b258-53e996387f41")
 		)
 		(pin "7"
-			(uuid "18f437ed-c4a5-4d24-bc11-6761361f27cb")
+			(uuid "18f437ed-c4a5-4d24-bc11-6761361f27cc")
 		)
 		(pin "4"
-			(uuid "35e05c39-7fb9-4557-9370-df2b7cef2477")
+			(uuid "35e05c39-7fb9-4557-9370-df2b7cef2478")
 		)
 		(instances
 			(project "parallel_card"
@@ -13326,28 +13346,28 @@
 			)
 		)
 		(pin "8"
-			(uuid "0ec12eef-1fdb-4720-9f51-509e0c2c692d")
+			(uuid "0ec12eef-1fdb-4720-9f51-509e0c2c692e")
 		)
 		(pin "5"
-			(uuid "9d6ae175-b3e1-4edc-a575-1cb368ba1903")
+			(uuid "9d6ae175-b3e1-4edc-a575-1cb368ba1904")
 		)
 		(pin "7"
-			(uuid "85f713b7-07ce-4792-a057-91af496f4f09")
+			(uuid "85f713b7-07ce-4792-a057-91af496f4f0a")
 		)
 		(pin "2"
-			(uuid "3880a85d-4dea-4908-af1c-3fe4468f7347")
+			(uuid "3880a85d-4dea-4908-af1c-3fe4468f7348")
 		)
 		(pin "3"
-			(uuid "96c9df00-5928-46e9-9320-84779c12c6e6")
+			(uuid "96c9df00-5928-46e9-9320-84779c12c6e7")
 		)
 		(pin "6"
-			(uuid "c337b842-3ffd-4a71-9879-fbf48f3ffb34")
+			(uuid "c337b842-3ffd-4a71-9879-fbf48f3ffb35")
 		)
 		(pin "1"
-			(uuid "a2ff2b0a-f99d-47f2-86a4-932e8cb381dd")
+			(uuid "a2ff2b0a-f99d-47f2-86a4-932e8cb381de")
 		)
 		(pin "4"
-			(uuid "275cb9b2-cd4f-40c0-bc58-87c0e62841a1")
+			(uuid "275cb9b2-cd4f-40c0-bc58-87c0e62841a2")
 		)
 		(instances
 			(project "parallel_card"
@@ -13424,28 +13444,28 @@
 			)
 		)
 		(pin "7"
-			(uuid "5a1ede67-ae87-4a75-a327-d6ae3f68da79")
+			(uuid "5a1ede67-ae87-4a75-a327-d6ae3f68da7c")
 		)
 		(pin "3"
-			(uuid "1e24652d-637f-4ed2-8db0-a366ffcc6919")
+			(uuid "1e24652d-637f-4ed2-8db0-a366ffcc691c")
 		)
 		(pin "2"
-			(uuid "f8e5b75b-3efc-4bec-9bbb-c9ec1720e9c8")
+			(uuid "f8e5b75b-3efc-4bec-9bbb-c9ec1720e9cb")
 		)
 		(pin "8"
-			(uuid "a5117c6a-fd6d-4533-a9f8-a5f0959feddd")
+			(uuid "a5117c6a-fd6d-4533-a9f8-a5f0959fede0")
 		)
 		(pin "5"
-			(uuid "f69a4bfb-dd57-4ee9-8c69-2f1c4901a2c3")
+			(uuid "f69a4bfb-dd57-4ee9-8c69-2f1c4901a2c6")
 		)
 		(pin "6"
-			(uuid "154283a5-b21f-4ff2-ac6b-a7413785e909")
+			(uuid "154283a5-b21f-4ff2-ac6b-a7413785e90c")
 		)
 		(pin "4"
-			(uuid "22e5327e-a91c-4cdb-8238-a0dc9e3b1712")
+			(uuid "22e5327e-a91c-4cdb-8238-a0dc9e3b1715")
 		)
 		(pin "1"
-			(uuid "92d2c97d-2368-48b6-8f62-efde92059cdc")
+			(uuid "92d2c97d-2368-48b6-8f62-efde92059cdf")
 		)
 		(instances
 			(project "parallel_card"
@@ -13522,28 +13542,28 @@
 			)
 		)
 		(pin "8"
-			(uuid "0ec12eef-1fdb-4720-9f51-509e0c2c692d")
+			(uuid "0ec12eef-1fdb-4720-9f51-509e0c2c692f")
 		)
 		(pin "5"
-			(uuid "9d6ae175-b3e1-4edc-a575-1cb368ba1903")
+			(uuid "9d6ae175-b3e1-4edc-a575-1cb368ba1905")
 		)
 		(pin "7"
-			(uuid "85f713b7-07ce-4792-a057-91af496f4f09")
+			(uuid "85f713b7-07ce-4792-a057-91af496f4f0b")
 		)
 		(pin "2"
-			(uuid "3880a85d-4dea-4908-af1c-3fe4468f7347")
+			(uuid "3880a85d-4dea-4908-af1c-3fe4468f7349")
 		)
 		(pin "3"
-			(uuid "96c9df00-5928-46e9-9320-84779c12c6e6")
+			(uuid "96c9df00-5928-46e9-9320-84779c12c6e8")
 		)
 		(pin "6"
-			(uuid "c337b842-3ffd-4a71-9879-fbf48f3ffb34")
+			(uuid "c337b842-3ffd-4a71-9879-fbf48f3ffb36")
 		)
 		(pin "1"
-			(uuid "a2ff2b0a-f99d-47f2-86a4-932e8cb381dd")
+			(uuid "a2ff2b0a-f99d-47f2-86a4-932e8cb381df")
 		)
 		(pin "4"
-			(uuid "275cb9b2-cd4f-40c0-bc58-87c0e62841a1")
+			(uuid "275cb9b2-cd4f-40c0-bc58-87c0e62841a3")
 		)
 		(instances
 			(project "parallel_card"
@@ -14093,28 +14113,28 @@
 			)
 		)
 		(pin "4"
-			(uuid "381af123-8b72-48cd-9c20-83d149054c12")
+			(uuid "381af123-8b72-48cd-9c20-83d149054c14")
 		)
 		(pin "3"
-			(uuid "4bd81a87-0db0-43cd-8930-b087cb7def14")
+			(uuid "4bd81a87-0db0-43cd-8930-b087cb7def16")
 		)
 		(pin "6"
-			(uuid "a6248311-e79d-4589-94b4-caa202386515")
+			(uuid "a6248311-e79d-4589-94b4-caa202386517")
 		)
 		(pin "1"
-			(uuid "bf2e0314-9ee7-4626-a912-df10eeefe77d")
+			(uuid "bf2e0314-9ee7-4626-a912-df10eeefe77f")
 		)
 		(pin "5"
-			(uuid "57f8bc27-8a34-470b-ac00-f5ec334dcb52")
+			(uuid "57f8bc27-8a34-470b-ac00-f5ec334dcb54")
 		)
 		(pin "7"
-			(uuid "cce2e63d-d927-4f58-8fef-77828d36da8d")
+			(uuid "cce2e63d-d927-4f58-8fef-77828d36da8f")
 		)
 		(pin "8"
-			(uuid "eaf0aec3-f5c7-4b75-813f-3b189a8f449b")
+			(uuid "eaf0aec3-f5c7-4b75-813f-3b189a8f449d")
 		)
 		(pin "2"
-			(uuid "ab4c653d-9659-4fe0-b842-2b57f32620fa")
+			(uuid "ab4c653d-9659-4fe0-b842-2b57f32620fc")
 		)
 		(instances
 			(project "parallel_card"
@@ -14191,28 +14211,28 @@
 			)
 		)
 		(pin "4"
-			(uuid "381af123-8b72-48cd-9c20-83d149054c12")
+			(uuid "381af123-8b72-48cd-9c20-83d149054c15")
 		)
 		(pin "3"
-			(uuid "4bd81a87-0db0-43cd-8930-b087cb7def14")
+			(uuid "4bd81a87-0db0-43cd-8930-b087cb7def17")
 		)
 		(pin "6"
-			(uuid "a6248311-e79d-4589-94b4-caa202386515")
+			(uuid "a6248311-e79d-4589-94b4-caa202386518")
 		)
 		(pin "1"
-			(uuid "bf2e0314-9ee7-4626-a912-df10eeefe77d")
+			(uuid "bf2e0314-9ee7-4626-a912-df10eeefe780")
 		)
 		(pin "5"
-			(uuid "57f8bc27-8a34-470b-ac00-f5ec334dcb52")
+			(uuid "57f8bc27-8a34-470b-ac00-f5ec334dcb55")
 		)
 		(pin "7"
-			(uuid "cce2e63d-d927-4f58-8fef-77828d36da8d")
+			(uuid "cce2e63d-d927-4f58-8fef-77828d36da90")
 		)
 		(pin "8"
-			(uuid "eaf0aec3-f5c7-4b75-813f-3b189a8f449b")
+			(uuid "eaf0aec3-f5c7-4b75-813f-3b189a8f449e")
 		)
 		(pin "2"
-			(uuid "ab4c653d-9659-4fe0-b842-2b57f32620fa")
+			(uuid "ab4c653d-9659-4fe0-b842-2b57f32620fd")
 		)
 		(instances
 			(project "parallel_card"
@@ -14371,28 +14391,28 @@
 			)
 		)
 		(pin "8"
-			(uuid "0ec12eef-1fdb-4720-9f51-509e0c2c692d")
+			(uuid "0ec12eef-1fdb-4720-9f51-509e0c2c6930")
 		)
 		(pin "5"
-			(uuid "9d6ae175-b3e1-4edc-a575-1cb368ba1903")
+			(uuid "9d6ae175-b3e1-4edc-a575-1cb368ba1906")
 		)
 		(pin "7"
-			(uuid "85f713b7-07ce-4792-a057-91af496f4f09")
+			(uuid "85f713b7-07ce-4792-a057-91af496f4f0c")
 		)
 		(pin "2"
-			(uuid "3880a85d-4dea-4908-af1c-3fe4468f7347")
+			(uuid "3880a85d-4dea-4908-af1c-3fe4468f734a")
 		)
 		(pin "3"
-			(uuid "96c9df00-5928-46e9-9320-84779c12c6e6")
+			(uuid "96c9df00-5928-46e9-9320-84779c12c6e9")
 		)
 		(pin "6"
-			(uuid "c337b842-3ffd-4a71-9879-fbf48f3ffb34")
+			(uuid "c337b842-3ffd-4a71-9879-fbf48f3ffb37")
 		)
 		(pin "1"
-			(uuid "a2ff2b0a-f99d-47f2-86a4-932e8cb381dd")
+			(uuid "a2ff2b0a-f99d-47f2-86a4-932e8cb381e0")
 		)
 		(pin "4"
-			(uuid "275cb9b2-cd4f-40c0-bc58-87c0e62841a1")
+			(uuid "275cb9b2-cd4f-40c0-bc58-87c0e62841a4")
 		)
 		(instances
 			(project "parallel_card"
@@ -14676,28 +14696,28 @@
 			)
 		)
 		(pin "1"
-			(uuid "a4dbbc34-6ba1-42c1-9c55-02784176a371")
+			(uuid "a4dbbc34-6ba1-42c1-9c55-02784176a373")
 		)
 		(pin "8"
-			(uuid "bbb8cbcc-0d98-4eb4-8816-c50d765c1678")
+			(uuid "bbb8cbcc-0d98-4eb4-8816-c50d765c167a")
 		)
 		(pin "5"
-			(uuid "6432b367-873c-448d-8562-9dcf2d0d2cd1")
+			(uuid "6432b367-873c-448d-8562-9dcf2d0d2cd3")
 		)
 		(pin "2"
-			(uuid "7c3e5447-4eea-4545-9f36-0f0d381393ef")
+			(uuid "7c3e5447-4eea-4545-9f36-0f0d381393f1")
 		)
 		(pin "3"
-			(uuid "149c3995-8fba-47cd-8023-e54b42ed6b9a")
+			(uuid "149c3995-8fba-47cd-8023-e54b42ed6b9c")
 		)
 		(pin "6"
-			(uuid "c0113fbd-b666-4cb7-b258-53e996387f40")
+			(uuid "c0113fbd-b666-4cb7-b258-53e996387f42")
 		)
 		(pin "7"
-			(uuid "18f437ed-c4a5-4d24-bc11-6761361f27cb")
+			(uuid "18f437ed-c4a5-4d24-bc11-6761361f27cd")
 		)
 		(pin "4"
-			(uuid "35e05c39-7fb9-4557-9370-df2b7cef2477")
+			(uuid "35e05c39-7fb9-4557-9370-df2b7cef2479")
 		)
 		(instances
 			(project "parallel_card"
@@ -14928,28 +14948,28 @@
 			)
 		)
 		(pin "1"
-			(uuid "a4dbbc34-6ba1-42c1-9c55-02784176a371")
+			(uuid "a4dbbc34-6ba1-42c1-9c55-02784176a374")
 		)
 		(pin "8"
-			(uuid "bbb8cbcc-0d98-4eb4-8816-c50d765c1678")
+			(uuid "bbb8cbcc-0d98-4eb4-8816-c50d765c167b")
 		)
 		(pin "5"
-			(uuid "6432b367-873c-448d-8562-9dcf2d0d2cd1")
+			(uuid "6432b367-873c-448d-8562-9dcf2d0d2cd4")
 		)
 		(pin "2"
-			(uuid "7c3e5447-4eea-4545-9f36-0f0d381393ef")
+			(uuid "7c3e5447-4eea-4545-9f36-0f0d381393f2")
 		)
 		(pin "3"
-			(uuid "149c3995-8fba-47cd-8023-e54b42ed6b9a")
+			(uuid "149c3995-8fba-47cd-8023-e54b42ed6b9d")
 		)
 		(pin "6"
-			(uuid "c0113fbd-b666-4cb7-b258-53e996387f40")
+			(uuid "c0113fbd-b666-4cb7-b258-53e996387f43")
 		)
 		(pin "7"
-			(uuid "18f437ed-c4a5-4d24-bc11-6761361f27cb")
+			(uuid "18f437ed-c4a5-4d24-bc11-6761361f27ce")
 		)
 		(pin "4"
-			(uuid "35e05c39-7fb9-4557-9370-df2b7cef2477")
+			(uuid "35e05c39-7fb9-4557-9370-df2b7cef247a")
 		)
 		(instances
 			(project "parallel_card"

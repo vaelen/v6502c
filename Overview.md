@@ -102,8 +102,9 @@ The vMachine memory map is Apple II-inspired:
 | `$0100-$01FF` | Stack                                           |
 | `$0200-$7FFF` | Fixed RAM (BASIC programs start at `$0400`)     |
 | `$8000-$BFFF` | Window 1: RAM or ROM bank set by `$C000`        |
-| `$C000-$C0FF` | I/O page: one 16-byte register window per slot  |
-| `$C100-$CFFF` | Slot firmware: one 256-byte ROM page per slot   |
+| `$C000-$C0FF` | I/O page: one 32-byte register window per slot  |
+| `$C100-$C1FF` | Reserved                                        |
+| `$C200-$CFFF` | Slot firmware: one 512-byte window per slot     |
 | `$D000-$FFFF` | Window 2: RAM or ROM bank set by `$C001`        |
 
 Physical memory is 512K of RAM (32K fixed plus thirty 16K banks) and 512K of ROM
@@ -120,27 +121,30 @@ the bank registers and the hardware design this follows.
 
 ### Expansion Slots
 
-`$C000-$CFFF` holds the system registers and fifteen expansion slots, modeled on
+`$C000-$CFFF` holds the system registers and seven expansion slots, modeled on
 the Apple II slot design:
 
 | Slot  | Registers     | Firmware      | Device                    |
 |-------|---------------|---------------|---------------------------|
-| —     | `$C000-$C00F` | (none)        | System registers (banks)  |
-| 1     | `$C010-$C01F` | `$C100-$C1FF` | 6551 ACIA, console        |
-| 2     | `$C020-$C02F` | `$C200-$C2FF` | 6551 ACIA, not connected  |
-| 3     | `$C030-$C03F` | `$C300-$C3FF` | 6522 VIA                  |
-| 4     | `$C040-$C04F` | `$C400-$C4FF` | File I/O device           |
-| 5-F   | `$C050-$C0FF` | `$C500-$CFFF` | Empty                     |
+| —     | `$C000-$C01F` | (none)        | System registers (banks)  |
+| 1     | `$C020-$C03F` | `$C200-$C3FF` | Two 6551 ACIAs (serial)   |
+| 2     | `$C040-$C05F` | `$C400-$C5FF` | 6522 VIA                  |
+| 3     | `$C060-$C07F` | `$C600-$C7FF` | Empty                     |
+| 4     | `$C080-$C09F` | `$C800-$C9FF` | File I/O device           |
+| 5     | `$C0A0-$C0BF` | `$CA00-$CBFF` | Empty                     |
+| 6     | `$C0C0-$C0DF` | `$CC00-$CDFF` | Empty                     |
+| 7     | `$C0E0-$C0FF` | `$CE00-$CFFF` | Empty                     |
 
-A device in slot *n* owns the register window `$C0n0-$C0nF` and may optionally
-supply firmware in `$Cn00-$CnFF`. The system registers at `$C000-$C00F` have no
-firmware page, because that page would be the I/O page itself.
+A device in slot *n* owns the 32-byte register window at `$C000 + 32n` and may
+optionally supply firmware in the 512-byte window at `$C000 + 512n`. Only
+`$C000-$C00F` holds system registers; `$C010-$C01F` is reserved, and so is
+`$C100-$C1FF`, the part of slot 0's firmware window above the I/O page.
 
 Slot assignments are fixed: vmachine places its built-in devices in slots 1-4
 and does not probe for devices. Any empty slot is available for a custom device.
 
 Slot space that no device decodes is reserved. That includes the unused bytes of
-a register window (the ACIA decodes only 4 of its 16) and every firmware page,
+a register window that a device leaves undecoded and every firmware window,
 since none of the built-in devices supply firmware. Reserved slot space reads
 `$FF`, and writes to it are ignored.
 

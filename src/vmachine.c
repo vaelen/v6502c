@@ -159,8 +159,14 @@ static bool is_slot_space(address a) {
   return a >= 0xC000 && a <= 0xCFFF;
 }
 
-/* The serial card in slot 1: ACIA #1 at $C010 and ACIA #2 at $C014,
-   each repeated 8 bytes higher. */
+/* Slot number of a register window address: slot n owns $C000 + 32n.
+   Slot 0 is the system registers at $C000-$C01F. */
+static int slot_of(address a) {
+  return (a >> 5) & 0x07;
+}
+
+/* The serial card in slot 1: ACIA #1 at $C020 and ACIA #2 at $C024,
+   each repeated every 8 bytes through $C03F. */
 static acia_t *slot1_acia(vmachine_t *machine, address a) {
   return (a & 0x04) ? machine->acia2 : machine->acia1;
 }
@@ -190,17 +196,16 @@ byte machine_read(vmachine_t *machine, address a) {
     if ((a & 0xFFF0) == 0xC000) {
       return bank_read(machine, (byte)(a & 0x0F));
     }
-    /* Slot 1, serial card: A2 selects the ACIA, A3 is not decoded */
-    if ((a & 0xFFF0) == 0xC010) {
-      return acia_read(slot1_acia(machine, a), (byte)(a & 0x03));
-    }
-    /* VIA: $C020-$C02F */
-    if ((a & 0xFFF0) == 0xC020) {
-      return via_read(machine->via, (byte)(a & 0x0F));
-    }
-    /* File I/O: $C040-$C04F */
-    if (a >= 0xC040 && a <= 0xC04F) {
-      return fileio_read(machine->fio, (byte)(a & 0x0F));
+    /* Register windows: 32 bytes per slot below $C100 */
+    if (a < 0xC100) {
+      switch (slot_of(a)) {
+      case 1: /* Serial card: A2 selects the ACIA, A3-A4 are not decoded */
+        return acia_read(slot1_acia(machine, a), (byte)(a & 0x03));
+      case 2: /* VIA, A4 not decoded */
+        return via_read(machine->via, (byte)(a & 0x0F));
+      case 4: /* File I/O, A4 not decoded */
+        return fileio_read(machine->fio, (byte)(a & 0x0F));
+      }
     }
     /* Nothing decodes this address */
     return 0xFF;
@@ -217,17 +222,19 @@ void machine_write(vmachine_t *machine, address a, byte b) {
     if ((a & 0xFFF0) == 0xC000) {
       bank_write(machine, (byte)(a & 0x0F), b);
     }
-    /* Slot 1, serial card: A2 selects the ACIA, A3 is not decoded */
-    else if ((a & 0xFFF0) == 0xC010) {
-      acia_write(slot1_acia(machine, a), (byte)(a & 0x03), b);
-    }
-    /* VIA: $C020-$C02F */
-    else if ((a & 0xFFF0) == 0xC020) {
-      via_write(machine->via, (byte)(a & 0x0F), b);
-    }
-    /* File I/O: $C040-$C04F */
-    else if (a >= 0xC040 && a <= 0xC04F) {
-      fileio_write(machine->fio, (byte)(a & 0x0F), b);
+    /* Register windows: 32 bytes per slot below $C100 */
+    else if (a < 0xC100) {
+      switch (slot_of(a)) {
+      case 1: /* Serial card: A2 selects the ACIA, A3-A4 are not decoded */
+        acia_write(slot1_acia(machine, a), (byte)(a & 0x03), b);
+        break;
+      case 2: /* VIA, A4 not decoded */
+        via_write(machine->via, (byte)(a & 0x0F), b);
+        break;
+      case 4: /* File I/O, A4 not decoded */
+        fileio_write(machine->fio, (byte)(a & 0x0F), b);
+        break;
+      }
     }
     /* Writes nothing decodes are ignored */
     return;

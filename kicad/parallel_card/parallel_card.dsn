@@ -736,7 +736,7 @@
     (net GND
       (pins U3-3 U3-5 U3-7 U3-9 U3-11 U3-13 U1-1 C1-2 J1-18 J1-19 J1-20 J1-21 J1-22
         J1-23 J1-24 J1-25 J1-SH J1-SH@1 CONN1-13 CONN1-15 CONN1-26 CONN1-28 R1-1 U2-1
-        U2-2 U2-14 U2-21 U2-23 U2-24 U2-25 U2-26 C2-2 J2-5 C3-2)
+        U2-2 U2-14 U2-21 U2-23 U2-24 U2-26 C2-2 J2-5 C3-2)
     )
     (net "unconnected-(U3-Pad4)"
       (pins U3-4)
@@ -907,9 +907,6 @@
     (net /A7
       (pins CONN1-23 U2-3)
     )
-    (net "unconnected-(CONN1-Pin_24-Pad24)"
-      (pins CONN1-24)
-    )
     (net "unconnected-(CONN1-Pin_25-Pad25)"
       (pins CONN1-25)
     )
@@ -946,8 +943,11 @@
     (net "Net-(J2-Pin_3)"
       (pins RN4-7 J2-3)
     )
-    (class kicad_default +5V /A0 /A1 /A2 /A3 /A4 /A5 /A6 /A7 /CLK /D0 /D1
-      /D2 /D3 /D4 /D5 /D6 /D7 "/R{slash}~{W}" "/~{FW}" "/~{IRQ}" "/~{RESET}"
+    (net /A8
+      (pins CONN1-24 U2-25)
+    )
+    (class kicad_default +5V /A0 /A1 /A2 /A3 /A4 /A5 /A6 /A7 /A8 /CLK /D0
+      /D1 /D2 /D3 /D4 /D5 /D6 /D7 "/R{slash}~{W}" "/~{FW}" "/~{IRQ}" "/~{RESET}"
       "/~{R}" "/~{SLOT}" GND "Net-(J1-P14)" "Net-(J1-P15)" "Net-(J1-P16)"
       "Net-(J1-P17)" "Net-(J2-Pin_1)" "Net-(J2-Pin_2)" "Net-(J2-Pin_3)" "Net-(RN1-R1)"
       "Net-(RN1-R2)" "Net-(RN1-R3)" "Net-(RN1-R4)" "Net-(RN1-R5)" "Net-(RN1-R6)"
@@ -957,13 +957,13 @@
       "Net-(RN3B-R2.2)" "Net-(RN3C-R3.1)" "Net-(RN3C-R3.2)" "Net-(RN3D-R4.1)"
       "Net-(RN3D-R4.2)" "Net-(RN4A-R1.1)" "Net-(RN4B-R2.1)" "Net-(RN4C-R3.2)"
       "Net-(RN4D-R4.2)" "Net-(RN6A-R1.1)" "Net-(RN6A-R1.2)" "Net-(RN6B-R2.1)"
-      "Net-(RN6C-R3.1)" "Net-(RN6D-R4.2)" "unconnected-(CONN1-Pin_24-Pad24)"
-      "unconnected-(CONN1-Pin_25-Pad25)" "unconnected-(CONN1-Pin_29-Pad29)"
-      "unconnected-(CONN1-Pin_30-Pad30)" "unconnected-(CONN1-Pin_31-Pad31)"
-      "unconnected-(CONN1-Pin_32-Pad32)" "unconnected-(CONN1-Pin_33-Pad33)"
-      "unconnected-(CONN1-Pin_34-Pad34)" "unconnected-(CONN1-Pin_37-Pad37)"
-      "unconnected-(CONN1-Pin_38-Pad38)" "unconnected-(U3-Pad10)" "unconnected-(U3-Pad12)"
-      "unconnected-(U3-Pad4)" "unconnected-(U3-Pad6)" "unconnected-(U3-Pad8)"
+      "Net-(RN6C-R3.1)" "Net-(RN6D-R4.2)" "unconnected-(CONN1-Pin_25-Pad25)"
+      "unconnected-(CONN1-Pin_29-Pad29)" "unconnected-(CONN1-Pin_30-Pad30)"
+      "unconnected-(CONN1-Pin_31-Pad31)" "unconnected-(CONN1-Pin_32-Pad32)"
+      "unconnected-(CONN1-Pin_33-Pad33)" "unconnected-(CONN1-Pin_34-Pad34)"
+      "unconnected-(CONN1-Pin_37-Pad37)" "unconnected-(CONN1-Pin_38-Pad38)"
+      "unconnected-(U3-Pad10)" "unconnected-(U3-Pad12)" "unconnected-(U3-Pad4)"
+      "unconnected-(U3-Pad6)" "unconnected-(U3-Pad8)"
       (circuit
         (use_via "Via[0-3]_600:300_um")
       )
